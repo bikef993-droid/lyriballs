@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lyriballs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: giocoso, tenero, da feed musicale notturno
+   IDEA: la card del player del video, con le due palline che recitano ogni frase
+   PICTURE: palcoscenico SVG blu notte con palline, cuori, luna, luci
+   COLOUR and TYPE: magenta→indaco, card navy, accento rosa; Fredoka + Nunito
+   LAYOUT: colonna stretta da telefono, schede Testo / Player */
+:root{color-scheme:dark;--ink:#fff;--mut:rgba(255,255,255,.72);--acc:#ff4f8b;--card:#0e1736;--box:rgba(14,14,48,.55)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+ background:linear-gradient(165deg,#b3297c 0%,#6a2a9f 45%,#2a2272 100%) fixed}
+main{max-width:520px;margin:0 auto;padding:0 16px 48px}
+h1,h2{font-family:Fredoka,sans-serif;margin:0}
+h2{font-size:19px;font-weight:600;margin-bottom:6px}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 12px}
+.pill{max-width:488px;margin:14px auto 12px;display:flex;align-items:center;gap:12px;padding:9px 16px 9px 9px;border-radius:999px;background:rgba(10,10,35,.82)}
+.pill .ic{width:38px;height:38px;border-radius:10px;flex:none;background:linear-gradient(135deg,#ff4f8b,#6b5bff);display:grid;place-items:center}
+.pill .ic::after{content:"";width:13px;height:13px;border-radius:50%;background:#fff}
+.pill b{display:block;font-family:Fredoka;font-weight:600;font-size:16px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.pill>div:nth-child(2){flex:1}
+.eq{display:flex;gap:3px;align-items:center;height:22px}
+.eq i{width:4px;height:8px;border-radius:2px;background:linear-gradient(#ff4f8b,#6b8bff)}
+.eq.on i{animation:eq .7s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}.eq i:nth-child(5){animation-delay:.1s}
+@keyframes eq{to{height:22px}}
+.tabs{max-width:520px;margin:0 auto 14px;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs button{min-height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:700 15px Nunito;cursor:pointer}
+.tabs button.on{background:#fff;color:#2a2272}
+.box{background:var(--box);border-radius:18px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+input,select,textarea{width:100%;font:16px Nunito;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 12px;min-height:44px}
+select option{color:#000}
+textarea{resize:vertical;display:block;margin-bottom:10px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btn{min-height:44px;border:0;border-radius:999px;padding:0 18px;background:rgba(255,255,255,.14);color:#fff;font:700 15px Nunito;cursor:pointer}
+.pri{background:var(--acc)}
+.big{width:100%;min-height:52px;font-size:17px}
+.songbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.brand{text-align:center;font:700 15px Fredoka;letter-spacing:.02em;margin:14px 0 -4px;color:var(--mut)}
+.file{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px dashed rgba(255,255,255,.35);border-radius:12px;color:#fff;font-weight:700;margin-bottom:10px;cursor:pointer}
+.file input{display:none}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:6px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}
+.row .tx{grid-column:1/-1}
+.row .tm{font-variant-numeric:tabular-nums;text-align:right;padding:8px}
+.del{border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}
+.empty{color:var(--mut);font-size:14px}
+#cnt{color:var(--mut);font-weight:500;font-size:15px}
+.card{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 20px 50px rgba(10,5,40,.5)}
+#stage{display:block;width:100%;aspect-ratio:400/260}
+.lyr{min-height:112px;display:grid;place-items:center;padding:16px 20px;background:#0c1430}
+.lyr p{margin:0;text-align:center;font-weight:800;font-size:clamp(18px,5.4vw,23px);line-height:1.3;text-wrap:balance}
+.lyr p.pop{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.dots{display:flex;justify-content:center;gap:7px;margin:14px 0 18px;min-height:8px}
+.dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.4)}
+.dots i.on{width:22px;background:#fff}
+#bigT{font-size:clamp(28px,8vw,38px);font-weight:700;line-height:1.05}
+.art{margin:4px 0 14px;color:var(--mut);font-size:17px}
+.bar{height:26px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+.track{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+#fill{height:100%;width:0;background:#fff}
+.times{display:flex;justify-content:space-between;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.ctl{display:flex;justify-content:center;align-items:center;gap:22px;margin:14px 0}
+.round{width:52px;height:52px;padding:0;display:grid;place-items:center}
+.play{width:72px;height:72px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer}
+.sync{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700}
+.sync b{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.sync .btn{padding:0 14px}
+.ov{position:fixed;inset:0;z-index:10;background:rgba(12,8,36,.95);display:grid;place-items:center;padding:20px}
+.tapin{width:100%;max-width:420px;text-align:center;display:grid;gap:10px;justify-items:center}
+.tt{font:600 44px Fredoka;font-variant-numeric:tabular-nums}
+.prev{color:var(--mut);margin:0;min-height:1.5em}
+.now{font-weight:800;font-size:21px;margin:0 0 6px;min-height:2.6em;text-wrap:balance}
+.hit{width:min(72vw,280px);aspect-ratio:1;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8ab0,#e8336f);color:#fff;font:700 40px Fredoka;cursor:pointer;box-shadow:0 0 0 10px rgba(255,79,139,.2)}
+.hit:active{transform:scale(.96)}
+.x{justify-self:end}
+.cd{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(12,8,36,.75);font:700 120px Fredoka}
+.cd span{animation:pop .4s ease-out}
+/* animazioni delle scene */
+#stage g,#stage path,#stage rect,#stage circle,#stage polygon,#stage text{transform-box:fill-box;transform-origin:center}
+.bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+.jump{animation:jump .6s ease-in-out infinite}@keyframes jump{50%{transform:translateY(-30px)}}
+.d2{animation-delay:.3s!important}
+.shake{animation:shake .22s linear infinite}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.inL{animation:inL 1.1s cubic-bezier(.3,1.4,.5,1) both}@keyframes inL{from{transform:translateX(-70px)}}
+.inR{animation:inR 1.1s cubic-bezier(.3,1.4,.5,1) both}@keyframes inR{from{transform:translateX(70px)}}
+.walk{animation:walk 2.2s ease-out both}@keyframes walk{from{transform:translateX(-120px)}}
+.no{animation:no .9s ease-in-out infinite}@keyframes no{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.float{animation:float 2.6s ease-in infinite both}@keyframes float{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-70px) scale(1)}}
+.pulse{animation:pulse .9s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.2)}}
+.flick{animation:flick .35s steps(2) infinite}@keyframes flick{50%{opacity:.15}}
+.fall{animation:fall 1.1s linear infinite both}@keyframes fall{from{transform:translateY(-20px);opacity:0}15%{opacity:1}to{transform:translateY(150px);opacity:0}}
+.spin{animation:spin 5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.sway{transform-origin:top center!important;animation:sway 2.2s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.tw{animation:tw 2.4s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
+.tear{animation:fall 1.6s ease-in infinite}
+@media(prefers-reduced-motion:reduce){#stage *,.eq i,.lyr p{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="brand">Lyriballs</div>
+<div class="pill"><div class="ic"></div><div><b id="pT">La tua canzone</b><small id="pA">Artista</small></div><div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+<nav class="tabs"><button id="tEd" class="on">Testo</button><button id="tPl">Player</button></nav>
+<main>
+<section id="vEd">
+ <div class="box">
+  <h2>Le tue canzoni</h2>
+  <div class="songbar"><select id="song" aria-label="Scegli canzone"></select><button id="newS" class="btn pri">＋ Nuova</button></div>
+  <button id="delS" class="btn" style="margin-top:8px">Elimina questa canzone</button>
+ </div>
+ <div class="box">
+  <label>Titolo<input id="fT" autocomplete="off"></label>
+  <label style="margin:0">Artista<input id="fA" autocomplete="off"></label>
+ </div>
+ <div class="box">
+  <h2>1 · Incolla il testo</h2>
+  <p class="hint">Copialo da Spotify, Genius o Musixmatch e incollalo qui. Ogni riga diventa una scena.</p>
+  <textarea id="paste" rows="7" placeholder="Incolla qui tutto il testo…"></textarea>
+  <button id="split" class="btn pri big">Crea le righe</button>
+  <p id="msg" class="hint" style="margin-bottom:0"></p>
+ </div>
+ <div class="box">
+  <h2>2 · Segna i tempi</h2>
+  <p class="hint">Se hai l'mp3 sul telefono caricalo: tutto andrà a tempo da solo. Senza mp3, fai partire la canzone su Spotify al «VIA!».</p>
+  <label class="file"><input type="file" id="aud" accept="audio/*"><span id="audN">＋ Carica audio (facoltativo)</span></label>
+  <button id="tapB" class="btn pri big">Tap a tempo</button>
+ </div>
+ <div class="box">
+  <h2>3 · Controlla le righe <span id="cnt"></span></h2>
+  <p class="hint">Tempo in minuti:secondi. La scena «Auto» viene scelta dalle parole della frase.</p>
+  <div id="rows"></div>
+  <button id="add" class="btn">＋ Aggiungi riga</button>
+ </div>
+ <button id="goPl" class="btn pri big">Vai al player ▶</button>
+</section>
+<section id="vPl" hidden>
+ <div class="card"><svg id="stage" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"></svg><div class="lyr"><p id="lyr"></p></div></div>
+ <div class="dots" id="dots"></div>
+ <h1 id="bigT"></h1><p class="art" id="bigA"></p>
+ <div class="bar" id="bar"><div class="track"><div id="fill"></div></div></div>
+ <div class="times"><span id="cur">0:00</span><span id="tot">0:00</span></div>
+ <div class="ctl">
+  <button id="rew" class="btn round" aria-label="Dall'inizio"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
+  <button id="play" class="play" aria-label="Play"></button>
+  <button id="nxt" class="btn round" aria-label="Frase successiva"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
+ </div>
+ <div class="sync"><span>Sincro</span><button class="btn" id="om">−0,5 s</button><b id="off">0,0 s</b><button class="btn" id="op">+0,5 s</button></div>
+ <p class="hint" style="text-align:center;margin-top:12px">Senza mp3: premi play e avvia la canzone su Spotify al «VIA!». Se le frasi arrivano in anticipo o in ritardo, usa Sincro.</p>
+</section>
+</main>
+<div id="tap" class="ov" hidden><div class="tapin">
+ <button id="tapX" class="btn x">Fine</button>
+ <div id="tapTm" class="tt">0:00.0</div>
+ <p class="hint" id="tapSt"></p>
+ <p class="prev" id="tapPv"></p>
+ <p class="now" id="tapNw"></p>
+ <button id="tapGo" class="btn pri big">Avvia</button>
+ <button id="hit" class="hit" hidden>TAP</button>
+ <button id="undo" class="btn" hidden>Annulla ultimo tap</button>
+</div></div>
+<div id="cd" class="cd" hidden><span id="cdN">3</span></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const K='lyriballs.v1';
+const blank=()=>({title:'',artist:'',rows:[],off:0});
+let L={songs:[],cur:0};
+try{const d=JSON.parse(localStorage.getItem(K));if(d&&Array.isArray(d.songs))L=d}catch(e){}
+if(!L.songs.length)L={songs:[blank()],cur:0};
+if(!L.songs[L.cur])L.cur=0;
+let S=L.songs[L.cur];
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
+const fmtS=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const parse=v=>{v=String(v).trim().replace(',','.');if(!v)return null;let t;if(v.includes(':')){const[m,s]=v.split(':');t=(+m)*60+(+s)}else t=+v;return isNaN(t)?null:Math.round(t*10)/10};
+
+/* scene e parole chiave */
+const SC={incontro:'Incontro',litigio:'Litigio',pace:'Pace',notte:'Notte',gelosia:'Gelosia',amore:'Amore',ballo:'Ballo',festa:'Festa',tristezza:'Tristezza'};
+const KW=[['litigio','pele discut grit reclam feo calent argue fight litig urla'],['gelosia','chisme mujer viendo equivoc celos jealous bes geloso'],['pace','arregl tranquil relaj despreocup perdon abbracc pace'],['tristezza','pena triste llor sad cry piang'],['notte','noche night luna notte moon casa'],['festa','party liquor privat city ciudad fiesta pilot flow colombia winter summer festa'],['amore','amo amor quier vida love cuore corazón ojos tuyo mía'],['ballo','vamos aah ooo na baila dance balla']].map(([s,w])=>[s,w.split(' ').map(k=>new RegExp('(^|[^\\p{L}])'+k,'iu'))]);
+const autoSc=txt=>{for(const[s,rs]of KW)if(rs.some(r=>r.test(txt)))return s;return 'incontro'};
+const scOf=r=>r.scene&&r.scene!=='auto'?r.scene:autoSc(r.text);
+
+const DEFS='<defs><radialGradient id="gb" cx=".35" cy=".3"><stop offset="0" stop-color="#93b4ff"/><stop offset="1" stop-color="#3a5fd9"/></radialGradient><radialGradient id="gp" cx=".35" cy=".3"><stop offset="0" stop-color="#ffa0a0"/><stop offset="1" stop-color="#e2404d"/></radialGradient><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1736"/><stop offset="1" stop-color="#1b2d68"/></linearGradient></defs>';
+const STARS=Array.from({length:28},(_,i)=>[(i*137.5)%400,(i*i*37.7+i*19)%170,.7+(i%3)*.4,(i%7)*.35]);
+const bg=()=>'<rect width="400" height="260" fill="url(#sky)"/>'+STARS.map(([x,y,r,d])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#fff" opacity=".7" class="tw" style="animation-delay:${d}s"/>`).join('')+'<rect y="200" width="400" height="60" fill="#132350"/><path d="M0 200H400" stroke="#2f4ea3" stroke-width="2"/>';
+const at=(x,y,inner,cls='',d=0)=>`<g transform="translate(${x},${y})"><g class="${cls}" style="animation-delay:${d}s">${inner}</g></g>`;
+const heart=(s,c='#ff5a7a')=>`<path transform="scale(${s})" d="M0 3C0-1-6-3-6 1.5C-6 5 0 8 0 10C0 8 6 5 6 1.5C6-3 0-1 0 3Z" fill="${c}"/>`;
+const note='<path d="M0 0V-22L14-26V-4" stroke="#fff" stroke-width="3" fill="none"/><circle cx="-4" r="5" fill="#fff"/><circle cx="10" cy="-4" r="5" fill="#fff"/>';
+const cloud='<path d="M-40 10q-14-2-10-16q4-12 18-8q6-18 26-12q14 4 14 16q16-2 18 10q2 14-14 14h-46q-10 0-6-4z" fill="#56608f"/>';
+const ST='stroke="#1a1a2e" stroke-width="2.8" fill="none" stroke-linecap="round"';
+function ball(x,col,mood,cls=[],look=0){
+ const mid=col==='b'?'#4a72e6':'#ef5560';
+ let face=`<ellipse cx="-19" cy="8" rx="6.5" ry="3.6" fill="#ff7aa8" opacity="${mood==='love'?.95:.65}"/><ellipse cx="19" cy="8" rx="6.5" ry="3.6" fill="#ff7aa8" opacity="${mood==='love'?.95:.65}"/>`;
+ if(mood==='angry')face+='<circle r="32" fill="#ff2030" opacity=".28"/>';
+ face+=`<circle cx="-11" cy="-6" r="8" fill="#fff"/><circle cx="11" cy="-6" r="8" fill="#fff"/><circle cx="${-11+look}" cy="-5" r="4" fill="#1a1a2e"/><circle cx="${11+look}" cy="-5" r="4" fill="#1a1a2e"/>`;
+ if(mood==='sus')face+=`<path d="M-19.6-5A8.6 8.6 0 0 1-2.4-5Z M2.4-5A8.6 8.6 0 0 1 19.6-5Z" fill="${mid}"/><path d="M-7 13L7 11" ${ST}/>`;
+ else if(mood==='angry')face+=`<path d="M-9 16Q0 7 9 16" ${ST}/><path d="M-20-19L-5-13M20-19L5-13" ${ST} stroke-width="3.2"/>`;
+ else if(mood==='sad')face+=`<path d="M-9 16Q0 8 9 16" ${ST}/><g class="tear"><path d="M-15 2q-4 6 0 8q4-2 0-8z" fill="#a8dcff"/></g>`;
+ else if(mood==='wow')face+='<ellipse cy="12" rx="4.5" ry="5.5" fill="#1a1a2e"/>';
+ else face+=`<path d="M-10 9Q0 19 10 9" ${ST}/>`;
+ const o=cls.map(c=>`<g class="${c}">`).join(''),c='</g>'.repeat(cls.length);
+ return `<g transform="translate(${x},166)"><ellipse cy="36" rx="26" ry="5" fill="#000" opacity=".28"/>${o}<circle r="32" fill="url(#g${col})"/>${face}${c}</g>`;
+}
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const SCENES={
+ intro:()=>ball(150,'b','happy',['bob'],3)+ball(250,'p','happy',['bob d2'],-3)+at(200,110,note,'float',0)+at(225,120,note,'float',1.3),
+ incontro:()=>'<rect x="226" y="96" width="84" height="110" rx="8" fill="#ffe9a8" opacity=".18"/><rect x="236" y="104" width="62" height="96" rx="4" fill="#fff1c4"/><rect x="296" y="104" width="8" height="96" fill="#8b90aa"/>'+ball(150,'b','happy',['inL','bob'],4)+ball(267,'p','happy',['bob d2'],-3)+at(205,92,heart(2.2),'float',0)+at(186,108,heart(1.4),'float',.9)+at(232,100,heart(1.6),'float',1.6),
+ litigio:()=>'<rect width="400" height="260" fill="#ff2a4a" opacity=".12" class="flick"/>'+ball(130,'b','angry',['shake'],3)+ball(270,'p','angry',['shake d2'],-3)+at(200,112,'<path d="M-6-30L10-4L0-2L8 26L-12-6L-1-6Z" fill="#ffd23f"/>','flick')+at(160,92,'<text font-family="Fredoka" font-size="22" font-weight="700" fill="#ff8a8a">#!</text>','float',.2)+at(232,88,'<text font-family="Fredoka" font-size="22" font-weight="700" fill="#ff8a8a">@!</text>','float',1.1),
+ pace:()=>ball(170,'b','love',['inL'],3)+ball(230,'p','love',['inR'],-3)+many(6,i=>at(170+i*12,104-(i%2)*12,heart(1.2+(i%3)*.5),'float',i*.4)),
+ notte:()=>at(334,52,'<circle r="26" fill="#fff4c9"/><circle cx="10" cy="-7" r="23" fill="#0f1a3c"/>','bob')+'<polygon points="262,140 312,104 362,140" fill="#3b2f6e"/><rect x="270" y="140" width="84" height="60" fill="#2a2457"/><rect x="286" y="152" width="22" height="20" fill="#ffe08a"/><rect x="322" y="162" width="18" height="38" fill="#191538"/>'+ball(180,'b','happy',['walk','bob'],5),
+ gelosia:()=>ball(140,'b','wow',['no'])+ball(265,'p','sus',['bob'],-5)+at(300,96,'<text font-family="Fredoka" font-size="30" font-weight="700" fill="#ffd23f">?</text>','float',0)+at(282,112,'<text font-family="Fredoka" font-size="22" font-weight="700" fill="#ffd23f">?</text>','float',1.2),
+ amore:()=>ball(128,'b','love',['bob'],4)+ball(272,'p','love',['bob d2'],-4)+at(200,120,heart(5.2),'pulse')+at(170,100,heart(1.3),'float',.3)+at(232,96,heart(1.5),'float',1.2),
+ ballo:()=>ball(140,'b','happy',['jump'],2)+ball(260,'p','happy',['jump d2'],-2)+at(196,100,note,'float',0)+at(214,110,note,'float',.9)+at(184,112,note,'float',1.7),
+ festa:()=>['#ff4fd8','#4fd1ff','#ffd23f'].map((c,i)=>at(120+i*80,0,`<polygon points="0,0 -40,200 40,200" fill="${c}" opacity=".22"/>`,'sway',i*.5)).join('')+at(200,26,'<circle r="16" fill="#d3d9ff"/><path d="M-16 0H16M0-16V16M-11-11L11 11M11-11L-11 11" stroke="#8890c0"/>','spin')+many(16,i=>at(20+i*24,20,`<rect width="6" height="9" rx="1.5" fill="${['#ff4fd8','#4fd1ff','#ffd23f','#7dff9a'][i%4]}"/>`,'fall',(i*.23)%1.1))+ball(150,'b','happy',['jump'],2)+ball(250,'p','happy',['jump d2'],-2),
+ tristezza:()=>'<rect width="400" height="260" fill="#000" opacity=".28"/>'+at(205,60,cloud,'bob')+many(7,i=>at(172+i*10,84,'<path d="M0 0v10" stroke="#a8dcff" stroke-width="2.4" stroke-linecap="round"/>','fall',i*.17))+ball(200,'b','sad',['bob'],0)
+};
+
+/* stato UI */
+const rowsEl=$('rows');
+const opts=r=>`<option value="auto"${(r.scene||'auto')==='auto'?' selected':''}>Auto · ${SC[autoSc(r.text)]}</option>`+Object.entries(SC).map(([k,v])=>`<option value="${k}"${r.scene===k?' selected':''}>${v}</option>`).join('');
+function renderRows(){
+ rowsEl.innerHTML=S.rows.length?S.rows.map((r,i)=>`<div class="row" data-i="${i}"><input class="tm" inputmode="decimal" value="${r.t==null?'':fmt(r.t)}" placeholder="0:00.0" aria-label="Tempo riga ${i+1}"><select class="sc" aria-label="Scena">${opts(r)}</select><button class="del" aria-label="Elimina riga">✕</button><input class="tx" value="${esc(r.text)}" aria-label="Frase ${i+1}"></div>`).join(''):'<p class="empty">Nessuna riga: incolla il testo qui sopra.</p>';
+ const timed=S.rows.filter(r=>r.t!=null).length;
+ $('cnt').textContent=S.rows.length?`· ${S.rows.length} righe, ${timed} con tempo`:'';
+}
+rowsEl.addEventListener('change',e=>{const row=e.target.closest('.row');if(!row)return;const r=S.rows[+row.dataset.i];
+ if(e.target.classList.contains('tm')){r.t=parse(e.target.value);e.target.value=r.t==null?'':fmt(r.t)}
+ if(e.target.classList.contains('sc'))r.scene=e.target.value;
+ if(e.target.classList.contains('tx')){r.text=e.target.value;row.querySelector('.sc').innerHTML=opts(r)}
+ save();renderRows();force=true});
+rowsEl.addEventListener('input',e=>{if(!e.target.classList.contains('tx'))return;S.rows[+e.target.closest('.row').dataset.i].text=e.target.value;save()});
+rowsEl.addEventListener('click',e=>{if(!e.target.classList.contains('del'))return;S.rows.splice(+e.target.closest('.row').dataset.i,1);save();renderRows();force=true});
+$('add').onclick=()=>{const last=S.rows[S.rows.length-1];S.rows.push({t:last&&last.t!=null?Math.round((last.t+3)*10)/10:null,text:'',scene:'auto'});save();renderRows();rowsEl.querySelector('.row:last-child .tx').focus()};
+$('split').onclick=()=>{const lines=$('paste').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ if(!lines.length){$('msg').textContent='Prima incolla il testo nel riquadro.';return}
+ S.rows=lines.map(text=>({t:null,text,scene:'auto'}));$('paste').value='';save();renderRows();force=true;
+ $('msg').textContent=`Fatto: ${lines.length} righe create. Ora premi «Tap a tempo».`};
+const hdr=()=>{$('pT').textContent=S.title||'La tua canzone';$('pA').textContent=S.artist||'Artista';$('bigT').textContent=S.title||'La tua canzone';$('bigA').textContent=S.artist||'Artista'};
+$('fT').value=S.title;$('fA').value=S.artist;
+$('fT').oninput=e=>{S.title=e.target.value;save();hdr();renderSongs()};$('fA').oninput=e=>{S.artist=e.target.value;save();hdr()};
+
+/* elenco canzoni */
+function renderSongs(){$('song').innerHTML=L.songs.map((s,i)=>`<option value="${i}"${i===L.cur?' selected':''}>${esc((s.title||'Senza titolo')+(s.artist?' · '+s.artist:''))}</option>`).join('')}
+function switchSong(i){stop();hasA=false;aud.removeAttribute('src');$('audN').textContent='＋ Carica audio (facoltativo)';L.cur=i;S=L.songs[i];C.base=0;C.run=false;
+ $('fT').value=S.title;$('fA').value=S.artist;$('msg').textContent='';save();hdr();offUI();renderRows();renderSongs();renderSongs();force=true}
+$('song').onchange=e=>switchSong(+e.target.value);
+$('newS').onclick=()=>{L.songs.push(blank());switchSong(L.songs.length-1);$('fT').focus()};
+let delArm=0;
+$('delS').onclick=()=>{const b=$('delS');if(Date.now()-delArm>4000){delArm=Date.now();b.textContent='Tocca di nuovo per eliminarla';setTimeout(()=>{b.textContent='Elimina questa canzone'},4000);return}
+ delArm=0;b.textContent='Elimina questa canzone';L.songs.splice(L.cur,1);if(!L.songs.length)L.songs.push(blank());switchSong(Math.min(L.cur,L.songs.length-1))};
+
+/* orologio: audio caricato oppure cronometro interno */
+const aud=new Audio();let hasA=false;const C={run:false,base:0,t0:0};
+const now=()=>hasA?aud.currentTime:(C.run?C.base+(performance.now()-C.t0)/1000:C.base);
+const running=()=>hasA?!aud.paused:C.run;
+function start(from){if(hasA){if(from!=null)aud.currentTime=from;aud.play().catch(()=>{})}else{C.base=from!=null?from:now();C.t0=performance.now();C.run=true}}
+function stop(){if(hasA)aud.pause();else{C.base=now();C.run=false}}
+function seek(t){t=Math.max(0,t);if(hasA)aud.currentTime=t;else{C.base=t;C.t0=performance.now()}force=true}
+$('aud').onchange=e=>{const f=e.target.files[0];if(!f)return;stop();aud.src=URL.createObjectURL(f);hasA=true;$('audN').textContent='♪ '+f.name;force=true};
+function countdown(cb){const seq=['3','2','1','VIA!'];let i=0;$('cd').hidden=false;
+ const step=()=>{if(i>=seq.length){$('cd').hidden=true;cb();return}const n=$('cdN');n.textContent=seq[i++];n.style.animation='none';void n.offsetWidth;n.style.animation='';setTimeout(step,i===seq.length?450:750)};step()}
+
+/* tap a tempo */
+let ti=0;
+const tapUI=()=>{const n=S.rows.length;$('tapSt').textContent=ti<n?`Frase ${ti+1} di ${n} · tocca quando inizia`:'Finito!';$('tapPv').textContent=ti>0?S.rows[ti-1].text:'';$('tapNw').textContent=ti<n?S.rows[ti].text:'Tutte le frasi hanno il loro tempo'};
+$('tapB').onclick=()=>{if(!S.rows.length){$('msg').textContent='Prima crea le righe dal testo.';return}
+ stop();seek(0);ti=0;$('tap').hidden=false;$('tapGo').hidden=false;$('hit').hidden=true;$('undo').hidden=true;tapUI()};
+$('tapGo').onclick=()=>{const go=()=>{start(0);$('tapGo').hidden=true;$('hit').hidden=false;$('undo').hidden=false};hasA?go():countdown(go)};
+const hit=()=>{if(ti>=S.rows.length)return;S.rows[ti].t=Math.round(now()*10)/10;ti++;tapUI();if(ti>=S.rows.length)setTimeout(endTap,500)};
+$('hit').addEventListener('pointerdown',e=>{e.preventDefault();hit()});
+$('undo').onclick=()=>{if(ti>0){ti--;S.rows[ti].t=null;tapUI()}};
+function endTap(){stop();$('tap').hidden=true;save();renderRows();seek(0);show('pl')}
+$('tapX').onclick=endTap;
+document.addEventListener('keydown',e=>{if(!$('tap').hidden&&!$('hit').hidden&&e.code==='Space'){e.preventDefault();hit()}});
+
+/* player */
+const PLAY='<svg width="28" height="28" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#2a2272"/></svg>',PAUSE='<svg width="28" height="28" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#2a2272"/></svg>';
+const timed=()=>S.rows.filter(r=>r.t!=null&&r.text.trim()).sort((a,b)=>a.t-b.t);
+const total=()=>hasA&&isFinite(aud.duration)?aud.duration:((timed().slice(-1)[0]||{t:0}).t+6);
+$('play').onclick=()=>{if(running())stop();else if(!hasA&&now()<.05)countdown(()=>start(0));else start(null)};
+$('rew').onclick=()=>{stop();seek(0)};
+$('nxt').onclick=()=>{const T=timed(),t=now()+S.off,n=T.find(r=>r.t>t+.05);if(n)seek(n.t-S.off)};
+const offUI=()=>{$('off').textContent=(S.off>0?'+':'')+S.off.toFixed(1).replace('.',',')+' s'};
+$('om').onclick=()=>{S.off=Math.round((S.off-.5)*10)/10;save();offUI()};$('op').onclick=()=>{S.off=Math.round((S.off+.5)*10)/10;save();offUI()};
+$('bar').addEventListener('pointerdown',e=>{const b=$('bar').getBoundingClientRect();seek((e.clientX-b.left)/b.width*total())});
+let last=null,force=true;
+function draw(i,T){const name=i<0?'intro':scOf(T[i]);$('stage').innerHTML=DEFS+bg()+SCENES[name]();
+ const p=$('lyr');p.textContent=i>=0?T[i].text:(T.length?'♪':(S.rows.length?'Segna i tempi con «Tap a tempo»':'Incolla il testo nella scheda «Testo»'));
+ p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
+ const n=T.length,w=Math.max(0,Math.min(i-6,n-13));$('dots').innerHTML=many(Math.min(n,13),k=>`<i class="${w+k===i?'on':''}"></i>`)}
+function loop(){requestAnimationFrame(loop);
+ if(!$('tap').hidden)$('tapTm').textContent=fmt(now());
+ const on=running();$('eq').classList.toggle('on',on);
+ if($('vPl').hidden)return;
+ const T=timed(),tt=total();let t=now();
+ if(!hasA&&C.run&&t>tt){stop();t=now()}
+ const tv=t+S.off;let i=-1;for(let k=0;k<T.length;k++){if(T[k].t<=tv)i=k;else break}
+ const key=i>=0?i+'|'+T[i].text+'|'+scOf(T[i]):'intro'+T.length;
+ if(force||key!==last){draw(i,T);last=key;force=false}
+ $('fill').style.width=Math.min(100,t/tt*100)+'%';$('cur').textContent=fmtS(t);$('tot').textContent=fmtS(tt);
+ const icon=on?'p':'s';if($('play').dataset.ic!==icon){$('play').dataset.ic=icon;$('play').innerHTML=on?PAUSE:PLAY;$('play').setAttribute('aria-label',on?'Pausa':'Play')}}
+function show(v){$('vEd').hidden=v!=='ed';$('vPl').hidden=v!=='pl';$('tEd').classList.toggle('on',v==='ed');$('tPl').classList.toggle('on',v==='pl');force=true;scrollTo(0,0)}
+$('tEd').onclick=()=>show('ed');$('tPl').onclick=()=>show('pl');$('goPl').onclick=()=>show('pl');
+hdr();offUI();renderRows();show(timed().length?'pl':'ed');loop();
+}
+</script>
+</body>
+</html>
