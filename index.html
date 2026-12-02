@@ -53,6 +53,12 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 .file input{display:none}
 .row{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:6px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}
 .row .tx{grid-column:1/-1}
+.r3{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.who{min-height:44px;border:0;border-radius:10px;padding:0 12px;color:#fff;font:700 14px Nunito;cursor:pointer;background:linear-gradient(90deg,#3557c8,#e0435a)}
+.who[data-w=a]{background:#3557c8}.who[data-w=b]{background:#e0435a}
+.chars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}
+.chars button{min-height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:700 15px Nunito;cursor:pointer}
+.chars button.on{background:#fff;color:#2a2272}
 .row .tm{font-variant-numeric:tabular-nums;text-align:right;padding:8px}
 .del{border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}
 .empty{color:var(--mut);font-size:14px}
@@ -107,6 +113,57 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 .sway{transform-origin:top center!important;animation:sway 2.2s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
 .tw{animation:tw 2.4s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
 .tear{animation:fall 1.6s ease-in infinite}
+#stage .aL,#stage .aR,#stage .lL,#stage .lR,#stage .hd{transform-box:view-box;transform-origin:0 0}
+.p-idle,.p-wave,.p-hug,.p-point,.p-hold,.p-phone,.p-no{animation:bob 1.6s ease-in-out infinite}
+.p-idle .aL{animation:swL 1.6s ease-in-out infinite}.p-idle .aR{animation:swR 1.6s ease-in-out infinite}
+@keyframes swL{0%,100%{transform:rotate(6deg)}50%{transform:rotate(14deg)}}@keyframes swR{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(-14deg)}}
+.p-dance{animation:step .8s ease-in-out infinite}@keyframes step{0%,100%{transform:translateX(-7px)}25%,75%{transform:translateY(-7px)}50%{transform:translateX(7px)}}
+.p-dance .aL{animation:dA .8s ease-in-out infinite}.p-dance .aR{animation:dB .8s ease-in-out infinite}
+@keyframes dA{0%,100%{transform:rotate(30deg)}50%{transform:rotate(140deg)}}@keyframes dB{0%,100%{transform:rotate(-140deg)}50%{transform:rotate(-30deg)}}
+.p-dance .lL,.p-walk .lL,.p-walk .aR{animation:lg .8s ease-in-out infinite}.p-dance .lR,.p-walk .lR,.p-walk .aL{animation:lg .8s ease-in-out infinite reverse}
+@keyframes lg{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-16deg)}}
+.p-walk{animation:bob .4s ease-in-out infinite}
+.p-up,.p-jump{animation:jump .6s ease-in-out infinite}
+.p-up .aL{animation:upL .3s ease-in-out infinite alternate}.p-up .aR{animation:upR .3s ease-in-out infinite alternate}
+@keyframes upL{from{transform:rotate(145deg)}to{transform:rotate(172deg)}}@keyframes upR{from{transform:rotate(-145deg)}to{transform:rotate(-172deg)}}
+.p-jump .aL{transform:rotate(125deg)}.p-jump .aR{transform:rotate(-125deg)}.p-jump .lL{transform:rotate(14deg)}.p-jump .lR{transform:rotate(-14deg)}
+.p-spin{animation:spinX 1.2s ease-in-out infinite}.p-spin .aL{transform:rotate(80deg)}.p-spin .aR{transform:rotate(-80deg)}
+.spinX{animation:spinX 1.2s ease-in-out infinite}@keyframes spinX{0%,100%{transform:scaleX(1)}25%,75%{transform:scaleX(.15)}50%{transform:scaleX(-1)}}
+.p-wave .aR{animation:wav .4s ease-in-out infinite alternate}@keyframes wav{from{transform:rotate(-135deg)}to{transform:rotate(-175deg)}}
+.p-angry{animation:shake .22s linear infinite}.p-angry .aL{animation:fL .2s infinite alternate}.p-angry .aR{animation:fR .2s infinite alternate}
+@keyframes fL{from{transform:rotate(20deg)}to{transform:rotate(55deg)}}@keyframes fR{from{transform:rotate(-100deg)}to{transform:rotate(-145deg)}}
+.p-hug .aR{transform:rotate(-82deg)}.p-hug .aL{transform:rotate(-66deg)}
+.p-cross{animation:bob 2s ease-in-out infinite}.p-cross .aL{transform:rotate(-58deg)}.p-cross .aR{transform:rotate(58deg)}
+.p-sad{animation:bob 3s ease-in-out infinite}.p-sad .hd{transform:rotate(10deg) translateY(3px)}.p-sad .aL{transform:rotate(3deg)}.p-sad .aR{transform:rotate(-3deg)}
+.p-cool{animation:bob 1.2s ease-in-out infinite}.p-cool .hd{animation:nod .6s ease-in-out infinite alternate}.p-cool .aL{transform:rotate(25deg)}.p-cool .aR{transform:rotate(-160deg)}
+@keyframes nod{from{transform:rotate(-4deg)}to{transform:rotate(6deg)}}
+.p-float{animation:flt 3s ease-in-out infinite}.p-float .aL{transform:rotate(75deg)}.p-float .aR{transform:rotate(-75deg)}.p-float .lL{transform:rotate(12deg)}.p-float .lR{transform:rotate(-20deg)}
+.flt{animation:flt 3s ease-in-out infinite}@keyframes flt{0%,100%{transform:translateY(-14px) rotate(-8deg)}50%{transform:translateY(-34px) rotate(8deg)}}
+.p-bounce{animation:bnc .45s ease-in-out infinite}.p-bounce .aL{animation:bA .45s ease-in-out infinite alternate}.p-bounce .aR{animation:bB .45s ease-in-out infinite alternate}
+.bnc{animation:bnc .45s ease-in-out infinite}@keyframes bnc{50%{transform:translateY(6px)}}
+@keyframes bA{from{transform:rotate(25deg)}to{transform:rotate(70deg)}}@keyframes bB{from{transform:rotate(-25deg)}to{transform:rotate(-70deg)}}
+.p-think{animation:bob 2.4s ease-in-out infinite}.p-think .aR{transform:rotate(-150deg)}.p-think .hd{transform:rotate(-6deg)}
+.p-point .aR{transform:rotate(-95deg)}.p-hold .aR{transform:rotate(-70deg)}.p-phone .aR{transform:rotate(-165deg)}
+.p-toast{animation:bob 1.2s ease-in-out infinite}.p-toast .aR{animation:toast 1.2s ease-in-out infinite}@keyframes toast{0%,100%{transform:rotate(-100deg)}50%{transform:rotate(-128deg)}}
+.p-mic{animation:bob .8s ease-in-out infinite}.p-mic .aR{transform:rotate(-150deg)}.p-mic .aL{animation:wav2 .8s ease-in-out infinite alternate}@keyframes wav2{from{transform:rotate(40deg)}to{transform:rotate(115deg)}}
+.p-dj{animation:bnc .5s ease-in-out infinite}.p-dj .aL{animation:scr .25s infinite alternate}.p-dj .aR{animation:scrR .5s infinite alternate}
+@keyframes scr{from{transform:rotate(-40deg)}to{transform:rotate(-12deg)}}@keyframes scrR{from{transform:rotate(-50deg)}to{transform:rotate(-82deg)}}
+.p-no .hd{animation:no .8s ease-in-out infinite}.p-no .aL{transform:rotate(40deg)}.p-no .aR{transform:rotate(-40deg)}
+.mth{animation:mth .22s ease-in-out infinite alternate}@keyframes mth{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.away{animation:away 3s ease-in both}@keyframes away{to{transform:translateX(170px)}}
+.spinS{animation:spin 20s linear infinite}.spinF{animation:spin .4s linear infinite}.spinX2{animation:spin 1s linear infinite}
+.drift{animation:drift 6s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+.dash{animation:dash .35s linear infinite}@keyframes dash{to{stroke-dashoffset:-44}}
+.zoom{animation:zoom .6s linear infinite}@keyframes zoom{from{transform:translateX(30px);opacity:0}30%{opacity:1}to{transform:translateX(-40px);opacity:0}}
+.fly{animation:fly 5s linear infinite}@keyframes fly{from{transform:translate(-330px,20px)}to{transform:translate(330px,-20px)}}
+.flyUp{animation:flyUp 3.5s linear infinite}@keyframes flyUp{from{transform:translate(-230px,150px)}to{transform:translate(230px,-170px)}}
+.flame{animation:flame .45s ease-in-out infinite alternate;transform-origin:50% 100%!important}@keyframes flame{to{transform:scaleY(1.25) scaleX(.9)}}
+.rise{animation:rise 2s ease-out infinite}@keyframes rise{from{transform:translateY(0);opacity:0}30%{opacity:.8}to{transform:translateY(-60px);opacity:0}}
+.strobe{opacity:0;animation:strobe .5s steps(1) infinite}@keyframes strobe{0%{opacity:.35}20%{opacity:0}50%{opacity:.25}70%{opacity:0}}
+.slam{animation:slam 2s ease-in infinite;transform-origin:0 50%!important}@keyframes slam{0%{transform:scaleX(.15)}25%,100%{transform:scaleX(1)}}
+.splitL{animation:splL 2.4s ease-in-out infinite}.splitR{animation:splR 2.4s ease-in-out infinite}
+@keyframes splL{0%,30%{transform:none}60%,100%{transform:translate(-6px,4px) rotate(-14deg)}}@keyframes splR{0%,30%{transform:none}60%,100%{transform:translate(6px,4px) rotate(14deg)}}
+.clinkL{animation:clL 1.2s ease-in-out infinite}.clinkR{animation:clR 1.2s ease-in-out infinite}@keyframes clL{50%{transform:rotate(18deg) translateX(5px)}}@keyframes clR{50%{transform:rotate(-18deg) translateX(-5px)}}
 @media(prefers-reduced-motion:reduce){#stage *,.eq i,.lyr p{animation:none!important}}
 </style>
 </head>
@@ -163,6 +220,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
   <button id="play" class="play" aria-label="Play"></button>
   <button id="nxt" class="btn round" aria-label="Frase successiva"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
  </div>
+ <div class="chars" id="chars"><button data-c="omini">Omini</button><button data-c="palline">Palline</button></div>
  <div class="sync"><span>Sincro</span><button class="btn" id="om">−0,5 s</button><b id="off">0,0 s</b><button class="btn" id="op">+0,5 s</button></div>
  <button id="vid" class="btn pri big" style="margin-top:16px">Crea video MP4</button>
  <p class="hint" id="vidH" style="text-align:center">Registra l'animazione in verticale, pronta per TikTok e storie. Con l'mp3 caricato c'è anche la musica.</p>
@@ -197,71 +255,217 @@ try{const d=JSON.parse(localStorage.getItem(K));if(d&&Array.isArray(d.songs))L=d
 if(!L.songs.length)L={songs:[blank()],cur:0};
 if(!L.songs[L.cur])L.cur=0;
 let S=L.songs[L.cur];
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}};
+let ver=0;const save=()=>{ver++;try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const fmtS=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const parse=v=>{v=String(v).trim().replace(',','.');if(!v)return null;let t;if(v.includes(':')){const[m,s]=v.split(':');t=(+m)*60+(+s)}else t=+v;return isNaN(t)?null:Math.round(t*10)/10};
 
 /* scene e parole chiave */
-const SC={incontro:'Incontro',litigio:'Litigio',pace:'Pace',notte:'Notte',gelosia:'Gelosia',amore:'Amore',ballo:'Ballo',festa:'Festa',tristezza:'Tristezza'};
-const KW=[['litigio','pele discut grit reclam feo calent argue fight litig urla'],['gelosia','chisme mujer viendo equivoc celos jealous bes geloso'],['pace','arregl tranquil relaj despreocup perdon abbracc pace'],['tristezza','pena triste llor sad cry piang'],['notte','noche night luna notte moon casa'],['festa','party liquor privat city ciudad fiesta pilot flow colombia winter summer festa'],['amore','amo amor quier vida love cuore corazón ojos tuyo mía'],['ballo','vamos aah ooo na baila dance balla']].map(([s,w])=>[s,w.split(' ').map(k=>new RegExp('(^|[^\\p{L}])'+k,'iu'))]);
-const autoSc=txt=>{for(const[s,rs]of KW)if(rs.some(r=>r.test(txt)))return s;return 'incontro'};
-const scOf=r=>r.scene&&r.scene!=='auto'?r.scene:autoSc(r.text);
-
-const DEFS='<defs><radialGradient id="gb" cx=".35" cy=".3"><stop offset="0" stop-color="#93b4ff"/><stop offset="1" stop-color="#3a5fd9"/></radialGradient><radialGradient id="gp" cx=".35" cy=".3"><stop offset="0" stop-color="#ffa0a0"/><stop offset="1" stop-color="#e2404d"/></radialGradient><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1736"/><stop offset="1" stop-color="#1b2d68"/></linearGradient></defs>';
-const STARS=Array.from({length:28},(_,i)=>[(i*137.5)%400,(i*i*37.7+i*19)%170,.7+(i%3)*.4,(i%7)*.35]);
-const bg=()=>'<rect width="400" height="260" fill="url(#sky)"/>'+STARS.map(([x,y,r,d])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#fff" opacity=".7" class="tw" style="--d:${d}s"/>`).join('')+'<rect y="200" width="400" height="60" fill="#132350"/><path d="M0 200H400" stroke="#2f4ea3" stroke-width="2"/>';
+let MODE=L.char||'omini',SING='';
+const FL=200;
+const DEFS='<defs><radialGradient id="ga" cx=".35" cy=".3"><stop offset="0" stop-color="#93b4ff"/><stop offset="1" stop-color="#3a5fd9"/></radialGradient><radialGradient id="gb" cx=".35" cy=".3"><stop offset="0" stop-color="#ffa0a0"/><stop offset="1" stop-color="#e2404d"/></radialGradient>'
+ +'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1736"/><stop offset="1" stop-color="#1b2d68"/></linearGradient>'
+ +'<linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#bfe6ff"/></linearGradient>'
+ +'<linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2a8a"/><stop offset=".55" stop-color="#ff6f61"/><stop offset="1" stop-color="#ffc36b"/></linearGradient>'
+ +'<radialGradient id="space" cx=".7" cy=".3" r="1"><stop offset="0" stop-color="#2b1b5e"/><stop offset="1" stop-color="#05061a"/></radialGradient>'
+ +'<linearGradient id="fireg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0610"/><stop offset="1" stop-color="#7a1c0c"/></linearGradient>'
+ +'<linearGradient id="club" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14062a"/><stop offset="1" stop-color="#3a0f52"/></linearGradient>'
+ +'<linearGradient id="rain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2233"/><stop offset="1" stop-color="#3a4258"/></linearGradient>'
+ +'<linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2152"/><stop offset="1" stop-color="#3b2d6a"/></linearGradient></defs>';
 const at=(x,y,inner,cls='',d=0)=>`<g transform="translate(${x},${y})"><g class="${cls}" style="--d:${d}s">${inner}</g></g>`;
-const heart=(s,c='#ff5a7a')=>`<path transform="scale(${s})" d="M0 3C0-1-6-3-6 1.5C-6 5 0 8 0 10C0 8 6 5 6 1.5C6-3 0-1 0 3Z" fill="${c}"/>`;
-const note='<path d="M0 0V-22L14-26V-4" stroke="#fff" stroke-width="3" fill="none"/><circle cx="-4" r="5" fill="#fff"/><circle cx="10" cy="-4" r="5" fill="#fff"/>';
-const cloud='<path d="M-40 10q-14-2-10-16q4-12 18-8q6-18 26-12q14 4 14 16q16-2 18 10q2 14-14 14h-46q-10 0-6-4z" fill="#56608f"/>';
-const ST='stroke="#1a1a2e" stroke-width="2.8" fill="none" stroke-linecap="round"';
-function ball(x,col,mood,cls=[],look=0){
- const mid=col==='b'?'#4a72e6':'#ef5560';
- let face=`<ellipse cx="-19" cy="8" rx="6.5" ry="3.6" fill="#ff7aa8" opacity="${mood==='love'?.95:.65}"/><ellipse cx="19" cy="8" rx="6.5" ry="3.6" fill="#ff7aa8" opacity="${mood==='love'?.95:.65}"/>`;
- if(mood==='angry')face+='<circle r="32" fill="#ff2030" opacity=".28"/>';
- face+=`<circle cx="-11" cy="-6" r="8" fill="#fff"/><circle cx="11" cy="-6" r="8" fill="#fff"/><circle cx="${-11+look}" cy="-5" r="4" fill="#1a1a2e"/><circle cx="${11+look}" cy="-5" r="4" fill="#1a1a2e"/>`;
- if(mood==='sus')face+=`<path d="M-19.6-5A8.6 8.6 0 0 1-2.4-5Z M2.4-5A8.6 8.6 0 0 1 19.6-5Z" fill="${mid}"/><path d="M-7 13L7 11" ${ST}/>`;
- else if(mood==='angry')face+=`<path d="M-9 16Q0 7 9 16" ${ST}/><path d="M-20-19L-5-13M20-19L5-13" stroke="#1a1a2e" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
- else if(mood==='sad')face+=`<path d="M-9 16Q0 8 9 16" ${ST}/><g class="tear"><path d="M-15 2q-4 6 0 8q4-2 0-8z" fill="#a8dcff"/></g>`;
- else if(mood==='wow')face+='<ellipse cy="12" rx="4.5" ry="5.5" fill="#1a1a2e"/>';
- else face+=`<path d="M-10 9Q0 19 10 9" ${ST}/>`;
- const o=cls.map(c=>`<g class="${c}">`).join(''),c='</g>'.repeat(cls.length);
- return `<g transform="translate(${x},166)"><ellipse cy="36" rx="26" ry="5" fill="#000" opacity=".28"/>${o}<circle r="32" fill="url(#g${col})"/>${face}${c}</g>`;
-}
 const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-const SCENES={
- intro:()=>ball(150,'b','happy',['bob'],3)+ball(250,'p','happy',['bob d2'],-3)+at(200,110,note,'float',0)+at(225,120,note,'float',1.3),
- incontro:()=>'<rect x="226" y="96" width="84" height="110" rx="8" fill="#ffe9a8" opacity=".18"/><rect x="236" y="104" width="62" height="96" rx="4" fill="#fff1c4"/><rect x="296" y="104" width="8" height="96" fill="#8b90aa"/>'+ball(150,'b','happy',['inL','bob'],4)+ball(267,'p','happy',['bob d2'],-3)+at(205,92,heart(2.2),'float',0)+at(186,108,heart(1.4),'float',.9)+at(232,100,heart(1.6),'float',1.6),
- litigio:()=>'<rect width="400" height="260" fill="#ff2a4a" opacity=".12" class="flick"/>'+ball(130,'b','angry',['shake'],3)+ball(270,'p','angry',['shake d2'],-3)+at(200,112,'<path d="M-6-30L10-4L0-2L8 26L-12-6L-1-6Z" fill="#ffd23f"/>','flick')+at(160,92,'<text font-family="Fredoka" font-size="22" font-weight="700" fill="#ff8a8a">#!</text>','float',.2)+at(232,88,'<text font-family="Fredoka" font-size="22" font-weight="700" fill="#ff8a8a">@!</text>','float',1.1),
- pace:()=>ball(170,'b','love',['inL'],3)+ball(230,'p','love',['inR'],-3)+many(6,i=>at(170+i*12,104-(i%2)*12,heart(1.2+(i%3)*.5),'float',i*.4)),
- notte:()=>at(334,52,'<circle r="26" fill="#fff4c9"/><circle cx="10" cy="-7" r="23" fill="#0f1a3c"/>','bob')+'<polygon points="262,140 312,104 362,140" fill="#3b2f6e"/><rect x="270" y="140" width="84" height="60" fill="#2a2457"/><rect x="286" y="152" width="22" height="20" fill="#ffe08a"/><rect x="322" y="162" width="18" height="38" fill="#191538"/>'+ball(180,'b','happy',['walk','bob'],5),
- gelosia:()=>ball(140,'b','wow',['no'])+ball(265,'p','sus',['bob'],-5)+at(300,96,'<text font-family="Fredoka" font-size="30" font-weight="700" fill="#ffd23f">?</text>','float',0)+at(282,112,'<text font-family="Fredoka" font-size="22" font-weight="700" fill="#ffd23f">?</text>','float',1.2),
- amore:()=>ball(128,'b','love',['bob'],4)+ball(272,'p','love',['bob d2'],-4)+at(200,120,heart(5.2),'pulse')+at(170,100,heart(1.3),'float',.3)+at(232,96,heart(1.5),'float',1.2),
- ballo:()=>ball(140,'b','happy',['jump'],2)+ball(260,'p','happy',['jump d2'],-2)+at(196,100,note,'float',0)+at(214,110,note,'float',.9)+at(184,112,note,'float',1.7),
- festa:()=>['#ff4fd8','#4fd1ff','#ffd23f'].map((c,i)=>at(120+i*80,0,`<polygon points="0,0 -40,200 40,200" fill="${c}" opacity=".22"/>`,'sway',i*.5)).join('')+at(200,26,'<circle r="16" fill="#d3d9ff"/><path d="M-16 0H16M0-16V16M-11-11L11 11M11-11L-11 11" stroke="#8890c0"/>','spin')+many(16,i=>at(20+i*24,20,`<rect width="6" height="9" rx="1.5" fill="${['#ff4fd8','#4fd1ff','#ffd23f','#7dff9a'][i%4]}"/>`,'fall',(i*.23)%1.1))+ball(150,'b','happy',['jump'],2)+ball(250,'p','happy',['jump d2'],-2),
- tristezza:()=>'<rect width="400" height="260" fill="#000" opacity=".28"/>'+at(205,60,cloud,'bob')+many(7,i=>at(172+i*10,84,'<path d="M0 0v10" stroke="#a8dcff" stroke-width="2.4" stroke-linecap="round"/>','fall',i*.17))+ball(200,'b','sad',['bob'],0)
+const stars=(n,h=170)=>many(n,i=>`<circle cx="${((i*137.5)%400).toFixed(1)}" cy="${((i*i*37.7+i*19)%h).toFixed(1)}" r="${.7+(i%3)*.4}" fill="#fff" opacity=".75" class="tw" style="--d:${(i%7)*.35}s"/>`);
+const floor=(c='#132350',l='#2f4ea3')=>`<rect y="${FL}" width="400" height="60" fill="${c}"/><path d="M0 ${FL}H400" stroke="${l}" stroke-width="2"/>`;
+/* sfondi */
+const BG={
+ night:()=>'<rect width="400" height="260" fill="url(#sky)"/>'+stars(28)+floor(),
+ moon:()=>BG.night()+at(334,52,'<circle r="26" fill="#fff4c9"/><circle cx="10" cy="-7" r="23" fill="#0f1a3c"/>','bob'),
+ city:()=>'<rect width="400" height="260" fill="url(#sky)"/>'+stars(14,90)+[[0,70,120],[60,50,90],[100,90,140],[150,40,110],[200,80,130],[250,55,100],[300,95,150],[345,60,115]].map(([x,w,h])=>`<rect x="${x}" y="${FL-h}" width="${w}" height="${h}" fill="#1a2552"/>`+many(Math.floor(h/22),r=>many(Math.floor(w/16),c=>(r*7+c*3+x)%5?`<rect x="${x+5+c*16}" y="${FL-h+8+r*22}" width="7" height="9" fill="#ffd77a" opacity=".8"/>`:''))).join('')+floor('#101a3e','#2a3d80'),
+ club:()=>'<rect width="400" height="260" fill="url(#club)"/>'+['#ff4fd8','#4fd1ff','#ffd23f'].map((c,i)=>at(110+i*90,0,`<polygon points="0,0 -45,${FL} 45,${FL}" fill="${c}" opacity=".2"/>`,'sway',i*.5)).join('')+at(200,24,'<circle r="15" fill="#d3d9ff"/><path d="M-15 0H15M0-15V15M-10-10L10 10M10-10L-10 10" stroke="#8890c0"/>','spin')+floor('#2a0f45','#ff4fd8'),
+ space:()=>'<rect width="400" height="260" fill="url(#space)"/>'+stars(50,260)+at(330,62,'<circle r="26" fill="#ff9f5a"/><ellipse rx="44" ry="9" fill="none" stroke="#ffd9a8" stroke-width="4" transform="rotate(-18)"/>','bob')+'<circle cx="60" cy="210" r="34" fill="#4ad3b0"/><circle cx="50" cy="200" r="6" fill="#36a88b"/><circle cx="72" cy="222" r="4" fill="#36a88b"/>',
+ day:()=>'<rect width="400" height="260" fill="url(#day)"/>'+at(60,48,'<circle r="24" fill="#ffe066"/>'+many(8,i=>`<path d="M0-32V-42" stroke="#ffe066" stroke-width="4" stroke-linecap="round" transform="rotate(${i*45})"/>`),'spinS')+at(250,50,CLOUD('#fff'),'drift')+at(150,80,'<g transform="scale(.6)">'+CLOUD('#fff')+'</g>','drift',2)+floor('#4c9a5c','#7ccf7a'),
+ beach:()=>'<rect width="400" height="260" fill="url(#sunset)"/><circle cx="200" cy="150" r="40" fill="#ffe08a"/><rect y="150" width="400" height="50" fill="#3b4f9a"/>'+many(4,i=>at(40+i*95,160+(i%2)*14,'<path d="M-20 0q10-6 20 0t20 0" stroke="#9fb6ff" stroke-width="2" fill="none"/>','drift',i*.6))+floor('#e8b77a','#f6d29c'),
+ street:()=>'<rect width="400" height="260" fill="url(#sky)"/>'+stars(12,80)+'<rect y="96" width="400" height="104" fill="#3a2a4f"/>'+many(5,i=>`<path d="M0 ${110+i*20}H400" stroke="#2c1f3d" stroke-width="2"/>`)+'<path d="M130 150q20-30 40 0t40 0" stroke="#4fd1ff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M240 130l20 30 20-30 20 30" stroke="#ff4fd8" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="330" cy="150" r="14" fill="none" stroke="#ffd23f" stroke-width="6"/><rect x="56" y="70" width="5" height="130" fill="#222"/><path d="M58 70h18" stroke="#222" stroke-width="5"/><circle cx="76" cy="76" r="7" fill="#ffe08a"/><polygon points="76,80 40,200 112,200" fill="#ffe08a" opacity=".14"/>'+floor('#1d1d2b','#3a3a52'),
+ rain:()=>'<rect width="400" height="260" fill="url(#rain)"/>'+at(110,46,CLOUD('#59627e'),'drift')+at(290,40,CLOUD('#4b5470'),'drift',1.5)+RAIN(22)+floor('#232a3d','#4b5470'),
+ road:(moving=true)=>'<rect width="400" height="260" fill="url(#sky)"/>'+stars(16,100)+[[0,60,60],[50,40,90],[120,70,70],[230,50,100],[300,90,65]].map(([x,w,h])=>`<rect x="${x}" y="${170-h}" width="${w}" height="${h}" fill="#17214a"/>`).join('')+'<rect y="170" width="400" height="90" fill="#26262f"/><path d="M0 172H400" stroke="#555" stroke-width="3"/>'+`<path d="M0 222H400" stroke="#ffd23f" stroke-width="4" stroke-dasharray="26 18" class="${moving?'dash':''}"/>`,
+ fire:()=>'<rect width="400" height="260" fill="url(#fireg)"/>'+many(9,i=>at(i*50,FL+4,`<path d="M-22 0q-6-30 10-50q-2 18 10 26q4-22 14-34q12 30 10 58z" fill="${i%2?'#ff7b1c':'#ffb02e'}"/>`,'flame',i*.13))+floor('#2a0a08','#ff7b1c'),
+ room:()=>'<rect width="400" height="260" fill="url(#room)"/><rect x="290" y="40" width="70" height="80" rx="4" fill="#0f1a3c" stroke="#5a4a8a" stroke-width="5"/><path d="M325 40v80M290 80h70" stroke="#5a4a8a" stroke-width="4"/><circle cx="342" cy="60" r="9" fill="#fff4c9"/><rect x="40" y="60" width="44" height="34" fill="#ffe6b0" stroke="#c9a46a" stroke-width="4"/>'+floor('#4a3226','#6b4a36')
 };
+function CLOUD(c){return `<path d="M-40 10q-14-2-10-16q4-12 18-8q6-18 26-12q14 4 14 16q16-2 18 10q2 14-14 14h-46q-10 0-6-4z" fill="${c}"/>`}
+function RAIN(n){return many(n,i=>at(10+i*18,60+(i%3)*12,'<path d="M0 0l-3 10" stroke="#a8dcff" stroke-width="2.2" stroke-linecap="round"/>','fall',(i*.17)%1.1))}
+/* oggetti */
+const heart=(s,c='#ff5a7a')=>`<path transform="scale(${s})" d="M0 3C0-1-6-3-6 1.5C-6 5 0 8 0 10C0 8 6 5 6 1.5C6-3 0-1 0 3Z" fill="${c}"/>`;
+const NOTE='<path d="M0 0V-22L14-26V-4" stroke="#fff" stroke-width="3" fill="none"/><circle cx="-4" r="5" fill="#fff"/><circle cx="10" cy="-4" r="5" fill="#fff"/>';
+const TXT=(t,s=24,c='#ffd23f')=>`<text font-family="Fredoka,sans-serif" font-size="${s}" font-weight="700" fill="${c}" text-anchor="middle">${t}</text>`;
+const P={
+ hearts:(n,x,y)=>many(n,i=>at(x+((i*23)%50)-25,y+(i%2)*12,heart(1.2+(i%3)*.45),'float',i*.45)),
+ notes:(n,x,y)=>many(n,i=>at(x+((i*29)%60)-30,y+(i%2)*10,NOTE,'float',i*.6)),
+ bigheart:(x,y,s=5)=>at(x,y,heart(s),'pulse'),
+ bolt:(x,y)=>at(x,y,'<path d="M-6-30L10-4L0-2L8 26L-12-6L-1-6Z" fill="#ffd23f"/>','flick'),
+ qm:(x,y)=>at(x,y,TXT('?',30),'float',0)+at(x-18,y+14,TXT('?',20),'float',1.2),
+ curse:(x,y)=>at(x,y,TXT('#!',22,'#ff8a8a'),'float',.2)+at(x+70,y-4,TXT('@!',22,'#ff8a8a'),'float',1.1),
+ redflash:()=>'<rect width="400" height="260" fill="#ff2a4a" opacity=".13" class="flick"/>',
+ strobe:()=>'<rect width="400" height="260" fill="#fff" class="strobe"/>',
+ confetti:()=>many(16,i=>at(14+i*24,10,`<rect width="6" height="9" rx="1.5" fill="${['#ff4fd8','#4fd1ff','#ffd23f','#7dff9a'][i%4]}"/>`,'fall',(i*.23)%1.1)),
+ money:()=>many(12,i=>at(20+i*32,10,'<rect x="-11" y="-6" width="22" height="12" rx="2" fill="#5fd068"/><circle r="3.5" fill="#2e8b3e"/>','fall',(i*.31)%1.1)),
+ door:(x,slam)=>`<rect x="${x-36}" y="${FL-104}" width="80" height="110" rx="6" fill="#ffe9a8" opacity=".16"/><rect x="${x-28}" y="${FL-96}" width="58" height="96" rx="3" fill="#fff1c4"/>`+(slam?at(x-28,FL-48,'<rect width="58" height="96" y="-48" fill="#8a5a3c"/><circle cx="48" cy="2" r="3" fill="#ffd23f"/>','slam')+at(x+44,FL-100,TXT('BAM!',18,'#fff'),'pulse'):`<rect x="${x+28}" y="${FL-96}" width="7" height="96" fill="#8b90aa"/>`),
+ house:()=>'<polygon points="262,140 312,104 362,140" fill="#3b2f6e"/><rect x="270" y="140" width="84" height="60" fill="#2a2457"/><rect x="286" y="152" width="22" height="20" fill="#ffe08a"/><rect x="322" y="162" width="18" height="38" fill="#191538"/>',
+ waves:(x,y)=>many(3,i=>at(x,y,`<path d="M0 ${-8-i*8}a${10+i*8} ${10+i*8} 0 0 1 0 ${16+i*16}" stroke="#7dff9a" stroke-width="3" fill="none" transform="translate(${-4-i*4},${0})"/>`,'tw',i*.3)),
+ bubbles:(x,y)=>many(3,i=>at(x+i*30-30,y+i*8,'<rect x="-22" y="-12" width="44" height="24" rx="12" fill="#fff"/><path d="M-12 12l-6 8 12-8z" fill="#fff"/><circle cx="-9" r="3" fill="#6b5bff"/><circle r="3" fill="#6b5bff"/><circle cx="9" r="3" fill="#6b5bff"/>','float',i*.8)),
+ broken:(x,y)=>at(x,y,'<g class="splitL"><path transform="scale(5)" d="M0 3C0-1-6-3-6 1.5C-6 5 0 8 0 10L-1 6L1 4Z" fill="#ff5a7a"/></g><g class="splitR"><path transform="scale(5)" d="M0 3C0-1 6-3 6 1.5C6 5 0 8 0 10L-1 6L1 4Z" fill="#ff5a7a"/></g>'),
+ frame:(x,y)=>at(x,y,'<rect x="-30" y="-24" width="60" height="48" rx="3" fill="#fff4dc" stroke="#c9a46a" stroke-width="5"/><circle cx="-10" cy="2" r="9" fill="#4a72e6"/><circle cx="10" cy="2" r="9" fill="#ef5560"/>'+heart(1.2).replace('<path','<path transform="translate(0,-18)"').replace('transform="scale(1.2)"',''),'bob'),
+ think:(x,y,inner)=>`<circle cx="${x-30}" cy="${y+34}" r="4" fill="#fff" opacity=".9"/><circle cx="${x-20}" cy="${y+24}" r="7" fill="#fff" opacity=".9"/>`+at(x,y,'<ellipse rx="40" ry="26" fill="#fff"/>'+inner,'bob'),
+ zzz:(x,y)=>many(3,i=>at(x+i*12,y-i*10,TXT('z',14+i*5,'#cfd6ff'),'float',i*.7)),
+ crowd:()=>many(9,i=>at(22+i*45,252,`<circle cy="-24" r="14" fill="#0b0518"/><rect x="-20" y="-12" width="40" height="30" rx="14" fill="#0b0518"/>`,'bnc',(i%3)*.15)),
+ speakers:()=>[40,360].map(x=>`<rect x="${x-22}" y="${FL-80}" width="44" height="80" rx="6" fill="#1a1030"/>`+at(x,FL-52,'<circle r="15" fill="#2c1f4a" stroke="#ff4fd8" stroke-width="3"/>','pulse')+`<circle cx="${x}" cy="${FL-16}" r="7" fill="#2c1f4a"/>`).join(''),
+ dj:()=>`<rect x="130" y="${FL-46}" width="140" height="46" rx="8" fill="#1a1030" stroke="#4fd1ff" stroke-width="2"/>`+[165,235].map(x=>at(x,FL-46,'<ellipse rx="22" ry="7" fill="#333"/><path d="M-14 0H14" stroke="#ff4fd8" stroke-width="2"/>','spinX2')).join('')+many(5,i=>`<rect x="${178+i*9}" y="${FL-26}" width="5" height="14" fill="${['#ff4fd8','#4fd1ff','#ffd23f','#7dff9a','#ff4fd8'][i]}" class="tw" style="--d:${i*.2}s"/>`),
+ glassClink:(x,y)=>at(x,y,'<g transform="translate(-14,0)"><g class="clinkL"><path d="M-8-14h16l-8 12z" fill="#ffd23f" opacity=".85"/><path d="M0-2v12M-5 10h10" stroke="#fff" stroke-width="2"/></g></g><g transform="translate(14,0)"><g class="clinkR"><path d="M-8-14h16l-8 12z" fill="#ff8ab0" opacity=".85"/><path d="M0-2v12M-5 10h10" stroke="#fff" stroke-width="2"/></g></g>')+P.sparkle(x,y-24),
+ sparkle:(x,y)=>many(4,i=>at(x+[-20,18,-8,26][i],y+[0,-10,-22,8][i],'<path d="M0-6L1.5-1.5L6 0L1.5 1.5L0 6L-1.5 1.5L-6 0L-1.5-1.5Z" fill="#fff"/>','tw',i*.3)),
+ car:(x,y,heads=true,cls='')=>at(x,y,'<g class="'+cls+'"><path d="M-70 0v-22q0-8 8-10l22-4 18-22h52l22 22 20 4q8 2 8 10v22z" fill="#ff4f8b"/><path d="M-30-38l14-16h40l14 16z" fill="#bfe6ff"/>'+(heads?'<circle cx="-12" cy="-40" r="9" fill="url(#ga)"/><circle cx="18" cy="-40" r="9" fill="url(#gb)"/>':'')+'<rect x="-74" y="-12" width="12" height="6" rx="2" fill="#ffd23f"/></g>'+[-42,44].map(wx=>at(wx,2,'<circle r="14" fill="#1a1a2e"/><circle r="6" fill="#ccc"/><path d="M0-12V12M-12 0H12" stroke="#666" stroke-width="2"/>','spinF')).join(''),'',0),
+ speed:(x,y)=>many(4,i=>at(x-90-i*12,y-40+i*12,'<path d="M0 0H-40" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>','zoom',i*.15)),
+ pump:(x)=>`<rect x="${x-18}" y="${FL-90}" width="36" height="90" rx="5" fill="#e23b3b"/><rect x="${x-12}" y="${FL-80}" width="24" height="20" rx="3" fill="#bfe6ff"/><path d="M${x+18} ${FL-60}q30 0 30 30t-60 20" stroke="#222" stroke-width="5" fill="none"/>`+TXT('GAS',12,'#fff').replace('<text','<text x="'+x+'" y="'+(FL-30)+'"'),
+ drops:(x,y)=>many(4,i=>at(x+i*8-12,y,'<path d="M0 0q-4 6 0 8q4-2 0-8z" fill="#ffd23f"/>','fall',i*.25)),
+ exhaust:(x,y)=>many(3,i=>at(x-i*14,y,'<path d="M0 0q-10-14 0-26q6 14 10 2q4 14-10 24z" fill="#ff7b1c"/>','flame',i*.15)),
+ moto:(x,y)=>at(x,y,'<path d="M-40-10l20-18h30l10 12h22l8 6z" fill="#4fd1ff"/><circle cx="-4" cy="-40" r="11" fill="url(#ga)"/><path d="M-8-30l-4 20" stroke="#2a46a8" stroke-width="6"/>'+[-34,36].map(wx=>at(wx,0,'<circle r="13" fill="#1a1a2e"/><circle r="5" fill="#ccc"/><path d="M0-11V11M-11 0H11" stroke="#666" stroke-width="2"/>','spinF')).join(''),'bob'),
+ plane:()=>at(200,70,'<path d="M-60 0q0-10 14-10h90q16 0 22 10q-6 10-22 10h-90q-14 0-14-10z" fill="#fff"/><path d="M-10 0l-20 30h14l30-30z M-10-2l-14-22h10l24 22z M-52-6l-8-18h8l12 18z" fill="#cfd6ff"/>'+many(5,i=>`<circle cx="${-30+i*14}" cy="-2" r="3.5" fill="#4a72e6"/>`),'fly',-2.3),
+ rocket:()=>at(200,130,'<g transform="rotate(35)"><path d="M0-40q18 20 12 50h-24q-6-30 12-50z" fill="#eef"/><circle cy="-12" r="7" fill="#4fd1ff"/><path d="M-12 10l-10 14 10-4zM12 10l10 14-10-4z" fill="#ff4f8b"/><g class="flame"><path d="M-8 14q8 26 16 0z" fill="#ffb02e"/></g></g>','flyUp',-1.2),
+ heat:()=>many(5,i=>at(40+i*80,FL-10,'<path d="M0 0q-8-10 0-20t0-20" stroke="#ffb02e" stroke-width="3" fill="none" opacity=".7"/>','rise',i*.4)),
+ sun:(x,y)=>at(x,y,'<circle r="22" fill="#ffe066"/>'+many(8,i=>`<path d="M0-30V-38" stroke="#ffe066" stroke-width="4" stroke-linecap="round" transform="rotate(${i*45})"/>`),'spinS')
+};
+/* personaggi */
+const ST='stroke="#1a1a2e" stroke-width="2.8" fill="none" stroke-linecap="round"';
+function face(mood,who,sing){
+ const mid=who==='a'?'#4a72e6':'#ef5560';
+ let f=`<ellipse cx="-19" cy="8" rx="6.5" ry="3.6" fill="#ff7aa8" opacity="${mood==='love'?.95:.6}"/><ellipse cx="19" cy="8" rx="6.5" ry="3.6" fill="#ff7aa8" opacity="${mood==='love'?.95:.6}"/>`;
+ if(mood==='angry')f+='<circle r="32" fill="#ff2030" opacity=".28"/>';
+ const open=sing?'<g class="mth"><ellipse cy="12" rx="6" ry="6" fill="#1a1a2e"/><ellipse cy="15" rx="3.5" ry="2.2" fill="#ff6b8a"/></g>':'';
+ if(mood==='cool')return f+'<path d="M-22-12h17v7a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6zM5-12h17v7a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6zM-5-10h10" fill="#111" stroke="#111" stroke-width="2"/>'+(open||`<path d="M-6 11Q2 17 10 9" ${ST}/>`);
+ if(mood==='sleep')return f+`<path d="M-17-5q6 5 12 0M5-5q6 5 12 0" ${ST}/><ellipse cy="13" rx="3" ry="3.5" fill="#1a1a2e"/>`;
+ const look=mood==='think'?[3,-9]:[who==='a'?2.5:-2.5,-5];
+ f+=`<circle cx="-11" cy="-6" r="8" fill="#fff"/><circle cx="11" cy="-6" r="8" fill="#fff"/><circle cx="${-11+look[0]}" cy="${look[1]}" r="4" fill="#1a1a2e"/><circle cx="${11+look[0]}" cy="${look[1]}" r="4" fill="#1a1a2e"/>`;
+ if(mood==='sus')return f+`<path d="M-19.6-5A8.6 8.6 0 0 1-2.4-5ZM2.4-5A8.6 8.6 0 0 1 19.6-5Z" fill="${mid}"/>`+(open||`<path d="M-7 13L7 11" ${ST}/>`);
+ if(mood==='angry')return f+(open||`<path d="M-9 16Q0 7 9 16" ${ST}/>`)+'<path d="M-20-19L-5-13M20-19L5-13" stroke="#1a1a2e" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+ if(mood==='sad')return f+`<path d="M-9 16Q0 8 9 16" ${ST}/><g class="tear"><path d="M-15 2q-4 6 0 8q4-2 0-8z" fill="#a8dcff"/></g>`;
+ if(mood==='wow')return f+'<ellipse cy="12" rx="4.5" ry="5.5" fill="#1a1a2e"/>';
+ if(mood==='think')return f+(open||`<path d="M-5 12L5 12" ${ST}/>`);
+ return f+(open||`<path d="M-10 9Q0 19 10 9" ${ST}/>`);
+}
+const ITEM={
+ flower:'<g transform="translate(0,28) rotate(160)"><path d="M0 0V-18" stroke="#3fa34d" stroke-width="3"/>'+many(5,i=>`<circle cx="${Math.round(Math.cos(i*1.256)*6)}" cy="${-22+Math.round(Math.sin(i*1.256)*6)}" r="4.5" fill="#ff4f8b"/>`)+'<circle cy="-22" r="3.5" fill="#ffd23f"/></g>',
+ phone:'<rect x="-5" y="22" width="10" height="17" rx="2" fill="#111"/><rect x="-3.5" y="24" width="7" height="12" fill="#4fd1ff"/>',
+ glass:'<g transform="translate(0,26)"><path d="M-7-12h14l-7 10z" fill="#ffd23f" opacity=".9"/><path d="M0-2v9M-4 7h8" stroke="#fff" stroke-width="2"/></g>',
+ mic:'<g transform="translate(0,24)"><rect x="-2.5" y="0" width="5" height="12" rx="2" fill="#333"/><circle cy="-2" r="5" fill="#bbb"/></g>'
+};
+function omino(x,who,pose,mood,o){
+ const c=who==='a'?{b:'#3557c8',l:'#2a46a8'}:{b:'#e0435a',l:'#b8344a'};
+ const flip=o.flip!=null?o.flip:who==='b',sing=SING&&(SING==='ab'||SING===who)&&!o.mute;
+ const arm=(cls,ax,item)=>`<g transform="translate(${ax},-64)"><g class="${cls}"><path d="M0 0V24" stroke="${c.l}" stroke-width="6.5" stroke-linecap="round"/><circle cy="27" r="5" fill="${c.l}"/>${item||''}</g></g>`;
+ const leg=(cls,lx)=>`<g transform="translate(${lx},-36)"><g class="${cls}"><path d="M0 0V30" stroke="${c.l}" stroke-width="7" stroke-linecap="round"/><ellipse cx="3" cy="34" rx="7" ry="4" fill="#fff"/></g></g>`;
+ const hat=who==='a'?'<path d="M-21-32A21 20 0 0 1 21-32Z" fill="#ffd23f"/><path d="M10-34h17a3 3 0 0 1 0 5H10z" fill="#ffd23f"/>':'<g transform="translate(13,-40)"><path d="M0 0l-9-6v12zM0 0l9-6v12z" fill="#fff"/><circle r="3" fill="#ffd23f"/></g>';
+ return `<g transform="translate(${x},${o.y||FL}) scale(${flip?-1:1},1)"><ellipse cy="2" rx="22" ry="4" fill="#000" opacity=".28"/><g class="${o.travel||''}"><g class="p-${pose}" style="--d:${who==='b'?.25:0}s">`
+  +leg('lL',-7)+leg('lR',7)+arm('aL',-13)
+  +`<rect x="-14" y="-70" width="28" height="38" rx="12" fill="${c.b}"/>`+(who==='b'?`<path d="M-15-42h30l6 12h-42z" fill="${c.b}"/>`:`<path d="M-6-60h12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`)
+  +arm('aR',13,ITEM[o.item])
+  +`<g transform="translate(0,-68)"><g class="hd"><g transform="translate(0,-22) scale(.68)"><circle r="32" fill="url(#g${who})"/>${face(mood,who,sing)}</g>${hat}</g></g>`
+  +'</g></g></g>';
+}
+const BCLS={dance:'jump',up:'jump',jump:'jump',mic:'jump',spin:'spinX',angry:'shake',float:'flt',bounce:'bnc',dj:'bnc',no:'no'};
+function ball(x,who,pose,mood,o){
+ const sing=SING&&(SING==='ab'||SING===who)&&!o.mute,cls=[o.travel||'',(BCLS[pose]||'bob')+(who==='b'?' d2':'')];
+ return `<g transform="translate(${x},${(o.y||FL)-34})"><ellipse cy="36" rx="26" ry="5" fill="#000" opacity=".28"/>${cls.map(k=>`<g class="${k}">`).join('')}<circle r="32" fill="url(#g${who})"/>${face(mood,who,sing)}</g></g></g>`;
+}
+const A=(x,pose,mood,o={})=>(MODE==='palline'?ball:omino)(x,'a',pose,mood,o);
+const B=(x,pose,mood,o={})=>(MODE==='palline'?ball:omino)(x,'b',pose,mood,o);
+/* libreria scene: [nome, gruppo, parole chiave (! = parola intera), disegno] */
+const LIB=[
+ ['incontro','Amore','hola! conoc vi! encontr incontr met! saw! primera_vez first_time',()=>BG.night()+P.door(272)+A(150,'walk','happy',{travel:'walk'})+B(272,'wave','happy')+P.hearts(3,212,95)],
+ ['cotta','Amore','encant guap linda hermosa bella bonita beautiful pretty cute mamita mami! baby bebé bebe! nena shawty girl chica preciosa',()=>BG.night()+A(128,'idle','wow')+B(272,'idle','love')+P.bigheart(200,112,4)+P.sparkle(200,70)],
+ ['bacio','Amore','bes kiss bacio baci labios boca lips',()=>BG.moon()+A(176,'hug','love',{travel:'inL'})+B(224,'hug','love',{travel:'inR'})+P.bigheart(200,56,2.4)+P.hearts(4,200,72)],
+ ['abbraccio','Amore','abraz hug abbracc brazos',()=>BG.room()+A(182,'hug','love',{travel:'inL'})+B(218,'hug','love',{travel:'inR'})+P.hearts(5,200,82)],
+ ['regalo','Amore','flor rosa! rosas regal gift anillo ring fiori',()=>BG.day()+A(160,'hold','happy',{item:'flower'})+B(262,'idle','love')+P.hearts(3,232,92)],
+ ['appuntamento','Amore','cita! salir date! uscire cena dinner',()=>BG.city()+A(160,'walk','happy')+B(222,'walk','love')+P.hearts(2,192,90)],
+ ['telefono','Amore','llam call phone teléfono telefono celular chiam',()=>BG.room()+A(120,'phone','happy',{item:'phone'})+B(280,'phone','love',{item:'phone'})+P.waves(200,110)],
+ ['messaggi','Amore','mensaje text dm! whatsapp escrib messag story insta',()=>BG.room()+A(160,'hold','happy',{item:'phone'})+P.bubbles(240,90)],
+ ['amore','Amore','amo! amor quier love cuore corazón corazon vida! tuyo tuya mía mia! siempre forever amore ti_amo',()=>BG.night()+A(128,'idle','love')+B(272,'idle','love')+P.bigheart(200,118)+P.hearts(2,200,90)],
+ ['litigio','Litigi','pele discut grit reclam feo! fea! argue fight litig urla yell',()=>P.redflash()+BG.night()+A(130,'angry','angry')+B(270,'angry','angry')+P.bolt(200,110)+P.curse(162,90)],
+ ['gelosia','Litigi','celos chisme mujer viendo equivoc jealous gelos otra! otro! cuernos',()=>BG.night()+A(140,'no','wow')+B(265,'cross','sus')+P.qm(305,96)],
+ ['porta','Litigi','vete! puerta door porta go_away vattene lárgate',()=>BG.room()+P.door(300,true)+A(130,'sad','sad')+B(232,'cross','angry')],
+ ['pace','Litigi','arregl tranquil relaj despreocup perdon perdón sorry scusa pace calma',()=>BG.night()+A(172,'hug','love',{travel:'inL'})+B(228,'hug','love',{travel:'inR'})+P.hearts(6,200,96)+P.sparkle(200,66)],
+ ['scuse','Litigi','disculp lo siento perdóname perdoname forgive apolog',()=>BG.night()+A(170,'hold','sad',{item:'flower'})+B(262,'cross','sus')+P.hearts(2,220,92)],
+ ['rabbia','Litigi','rabia odio hate angry enojad molest arrabb furios',()=>P.redflash()+BG.night()+A(200,'angry','angry')+P.bolt(150,100)+P.bolt(255,96)],
+ ['lacrime','Addii','llor lágrim lagrim cry tears piang triste sad! pena! dolor duele hurt',()=>BG.rain()+A(200,'sad','sad')],
+ ['addio','Addii','adiós adios bye! te_fuiste se_fue leave left! gone! addio ya_no! olvid',()=>BG.night()+A(140,'wave','sad')+B(268,'walk','sad',{travel:'away',flip:false})],
+ ['cuorerotto','Addii','roto rota rompi broken heartbreak spezz',()=>BG.night()+A(200,'sad','sad')+P.broken(200,34)],
+ ['ricordi','Addii','recuerd memor ricord antes! foto photo extrañ extran miss_you',()=>BG.room()+A(170,'think','think')+P.think(250,72,'<g transform="scale(.55)">'+P.frame(0,0)+'</g>')],
+ ['attesa','Addii','esper wait aspett lluvia rain pioggia sola! solo! alone',()=>BG.street()+RAIN(22)+A(200,'idle','sad')],
+ ['ballo','Festa','baila dance balla mueve move ritmo rhythm muévelo',()=>BG.night()+A(140,'dance','happy')+B(260,'dance','happy')+P.notes(3,200,100)],
+ ['perreo','Festa','dale! perre duro! sube! abajo arriba menea pégate pegate',()=>BG.club()+A(150,'bounce','happy')+B(250,'bounce','happy')+P.crowd()],
+ ['discoteca','Festa','disco club party fiesta festa discoteca rumba jangue',()=>BG.club()+A(140,'up','happy')+B(260,'up','happy')+P.confetti()],
+ ['brindisi','Festa','brind trago shot! beber drink cheers botella bottle copa liquor tequila',()=>BG.club()+A(158,'toast','happy',{item:'glass'})+B(242,'toast','happy',{item:'glass'})+P.sparkle(200,96)],
+ ['salti','Festa','vamos let\'s_go andiamo jump salta brinc',()=>BG.night()+A(140,'jump','happy')+B(260,'jump','happy')+P.crowd()+P.notes(2,200,96)],
+ ['caos','Festa','safaera loco loca locura crazy caos wild descontrol',()=>BG.club()+P.strobe()+A(140,'jump','wow')+B(260,'spin','happy')+P.confetti()],
+ ['coro','Festa','eh! oh! ah! aah ahh na! yeah! ay! uh! hey! ooh ooo wuh! ye! la_la!',()=>BG.night()+A(140,'mic','happy',{item:'mic'})+B(260,'mic','happy',{item:'mic'})+P.notes(3,200,96)],
+ ['dj','Festa','dj! música musica music canción cancion song beat volumen volume bocina speaker suena',()=>BG.club()+P.speakers()+A(200,'dj','cool')+P.dj()+P.notes(2,200,80)],
+ ['strumentale','Festa','',()=>BG.club()+P.speakers()+A(200,'dj','happy',{mute:true})+P.dj()+P.notes(3,200,80)],
+ ['auto','Viaggi','carro auto! car! coche máquina maquina drive manej guid ferrari lambo',()=>BG.road()+P.speed(200,200)+P.car(200,206,true,'bob')],
+ ['gasolina','Viaggi','gasolina gas! combustible benzina fuel tanque',()=>BG.road(false)+P.pump(320)+P.car(170,206,true,'bnc')+P.drops(278,150)+P.exhaust(92,196)],
+ ['moto','Viaggi','moto motor bike',()=>BG.road()+P.speed(200,196)+P.moto(200,206)],
+ ['aereo','Viaggi','avión avion plane! planes! jet! privad private vuelo fly! volar pilot',()=>BG.day()+P.plane()],
+ ['spazio','Viaggi','planeta planet espacio space estrella star galax universo marte mars cohete rocket nave',()=>BG.space()+P.rocket()+A(140,'float','wow',{y:170})+B(260,'float','happy',{y:160})],
+ ['soldi','Stile','dinero money cash pesos dólar dolar rico! rica! rich soldi million mill oro! gold cadena chain diamante diamond lujo',()=>BG.city()+P.money()+A(150,'cool','cool')+B(250,'cool','cool')],
+ ['mala','Stile','mala! malo! bad! maldad peligros danger villan cattiv gangster',()=>BG.fire()+A(150,'cool','cool')+B(252,'cross','cool')],
+ ['fuoco','Stile','fuego fire caliente calor hot! quema burn fuoco flama encend',()=>BG.fire()+P.heat()+A(150,'dance','happy')+B(250,'dance','happy')],
+ ['barrio','Luoghi','barrio calle street hood block esquina corner strada quartiere',()=>BG.street()+A(160,'bounce','cool')+B(250,'dance','happy')],
+ ['citta','Luoghi','ciudad city città nueva_york new_york miami medellín medellin puerto_rico colombia mundo world',()=>BG.city()+A(160,'walk','happy')+B(240,'walk','happy')],
+ ['spiaggia','Luoghi','playa beach mar! sea! ola! olas wave arena spiaggia verano summer',()=>BG.beach()+A(150,'dance','happy')+B(250,'wave','happy')],
+ ['notte','Luoghi','noche night notte luna moon madrugada',()=>BG.moon()+P.house()+A(180,'walk','happy',{travel:'walk'})],
+ ['mattina','Luoghi','mañana morning día dia! day! sol! sun! mattina giorno despert wake',()=>BG.day()+A(150,'wave','happy')+B(250,'up','happy')],
+ ['dormire','Luoghi','cama dormir sleep dormi letto bed!',()=>BG.room()+A(200,'idle','sleep',{mute:true})+P.zzz(228,110)],
+ ['felicita','Emozioni','feliz happy felice alegr sonri smile ríe rie! laugh',()=>BG.day()+P.confetti()+A(150,'jump','happy')+B(250,'jump','happy')],
+ ['pensieroso','Emozioni','pienso pensando think penso quizás quizas maybe no_sé why! duda pregunt',()=>BG.night()+A(170,'think','think')+P.think(250,74,TXT('?',30,'#6b5bff').replace('<text','<text y="10"'))],
+ ['sogno','Emozioni','sueño sueno soñ son dream sogn',()=>BG.night()+A(160,'idle','sleep',{mute:true})+P.think(250,74,heart(2.6))+P.zzz(186,108)]
+];
+const SC={},SCG={},SCF={};LIB.forEach(([k,g,,f])=>{SC[k]=k==='cuorerotto'?'Cuore spezzato':k==='felicita'?'Felicità':k==='citta'?'Città':k[0].toUpperCase()+k.slice(1);SCG[k]=g;SCF[k]=f});
+SCF.intro=()=>BG.night()+A(150,'idle','happy',{mute:true})+B(250,'idle','happy',{mute:true})+P.notes(2,200,104);
+const KWR=LIB.filter(e=>e[2]).map(([k,,w])=>[k,w.split(' ').filter(Boolean).map(s=>{const full=s.endsWith('!');s=s.replace('!','').replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/_/g,'\\s+');return new RegExp('(^|[^\\p{L}])'+s+(full?'(?![\\p{L}])':''),'iu')})]);
+const GEN=['ballo','perreo','coro','amore','barrio','salti'];
+const hash=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
+function autoList(txt){if(/^[♪\s]*$/.test(txt))return['strumentale'];const hits=[];
+ for(const[k,rs]of KWR){let best=-1;for(const re of rs){const m=re.exec(txt);if(m&&(best<0||m.index<best))best=m.index}if(best>=0)hits.push([best,k])}
+ hits.sort((a,b)=>a[0]-b[0]);const out=[];for(const h of hits)if(!out.length||out[out.length-1][1]!==h[1])out.push(h);
+ return out.length?out:[[0,GEN[hash(txt)%GEN.length]]]}
+function segsFor(r,t0,t1){const d=Math.max(.5,t1-t0);
+ if(r.scene&&r.scene!=='auto'){const s=[{t:t0,sc:r.scene}];if(r.scene2&&r.scene2!=='none')s.push({t:t0+d/2,sc:r.scene2});return s}
+ const l=autoList(r.text);if(typeof l[0]==='string')return[{t:t0,sc:l[0]}];
+ const lst=l.slice(0,d<2.5?2:3);return lst.map((h,k)=>({t:k?t0+d*Math.min(.85,Math.max(.25,h[0]/Math.max(1,r.text.length))):t0,sc:h[1]}))}
+const autoLabel=txt=>{const l=autoList(txt);return(typeof l[0]==='string'?l:l.slice(0,3).map(h=>h[1])).map(k=>SC[k]).join(' → ')};
+function sceneMarkup(sc,who){SING=sc==='intro'||sc==='strumentale'?'':(who||'ab');const m=(SCF[sc]||SCF.ballo)();SING='';return m}
 
 /* stato UI */
 const rowsEl=$('rows');
-const opts=r=>`<option value="auto"${(r.scene||'auto')==='auto'?' selected':''}>Auto · ${SC[autoSc(r.text)]}</option>`+Object.entries(SC).map(([k,v])=>`<option value="${k}"${r.scene===k?' selected':''}>${v}</option>`).join('');
+const GROUPS=[...new Set(Object.values(SCG))];
+const scOpts=sel=>GROUPS.map(g=>`<optgroup label="${g}">`+Object.keys(SC).filter(k=>SCG[k]===g).map(k=>`<option value="${k}"${sel===k?' selected':''}>${SC[k]}</option>`).join('')+'</optgroup>').join('');
+const opts=r=>`<option value="auto"${(r.scene||'auto')==='auto'?' selected':''}>Auto · ${esc(autoLabel(r.text))}</option>`+scOpts(r.scene);
+const opts2=r=>`<option value="none">Poi: nessuna</option>`+scOpts(r.scene2).replace(/<option value="/g,'<option value="').replace(/>([^<]+)<\/option>/g,'>Poi: $1</option>');
+const WHO={ab:'Canta: tutti',a:'Canta: blu',b:'Canta: rosa'};
 function renderRows(){
- rowsEl.innerHTML=S.rows.length?S.rows.map((r,i)=>`<div class="row" data-i="${i}"><input class="tm" inputmode="decimal" value="${r.t==null?'':fmt(r.t)}" placeholder="0:00.0" aria-label="Tempo riga ${i+1}"><select class="sc" aria-label="Scena">${opts(r)}</select><button class="del" aria-label="Elimina riga">✕</button><input class="tx" value="${esc(r.text)}" aria-label="Frase ${i+1}"></div>`).join(''):'<p class="empty">Nessuna riga: incolla il testo qui sopra.</p>';
+ rowsEl.innerHTML=S.rows.length?S.rows.map((r,i)=>`<div class="row" data-i="${i}"><input class="tm" inputmode="decimal" value="${r.t==null?'':fmt(r.t)}" placeholder="0:00.0" aria-label="Tempo riga ${i+1}"><select class="sc" aria-label="Scena">${opts(r)}</select><button class="del" aria-label="Elimina riga">✕</button><input class="tx" value="${esc(r.text)}" aria-label="Frase ${i+1}"><div class="r3"${(r.scene||'auto')==='auto'?' hidden':''}><select class="sc2" aria-label="Seconda scena">${opts2(r)}</select><button class="who" data-w="${r.who||'ab'}">${WHO[r.who||'ab']}</button></div>${(r.scene||'auto')==='auto'?`<div class="r3"><span class="hint" style="margin:0;align-self:center">Scene: ${esc(autoLabel(r.text))}</span><button class="who" data-w="${r.who||'ab'}">${WHO[r.who||'ab']}</button></div>`:''}</div>`).join(''):'<p class="empty">Nessuna riga: incolla il testo qui sopra.</p>';
  const timed=S.rows.filter(r=>r.t!=null).length;
  $('cnt').textContent=S.rows.length?`· ${S.rows.length} righe, ${timed} con tempo`:'';
 }
 rowsEl.addEventListener('change',e=>{const row=e.target.closest('.row');if(!row)return;const r=S.rows[+row.dataset.i];
  if(e.target.classList.contains('tm')){r.t=parse(e.target.value);e.target.value=r.t==null?'':fmt(r.t)}
  if(e.target.classList.contains('sc'))r.scene=e.target.value;
+ if(e.target.classList.contains('sc2'))r.scene2=e.target.value;
  if(e.target.classList.contains('tx')){r.text=e.target.value;row.querySelector('.sc').innerHTML=opts(r)}
  save();renderRows();force=true});
 rowsEl.addEventListener('input',e=>{if(!e.target.classList.contains('tx'))return;S.rows[+e.target.closest('.row').dataset.i].text=e.target.value;save()});
-rowsEl.addEventListener('click',e=>{if(!e.target.classList.contains('del'))return;S.rows.splice(+e.target.closest('.row').dataset.i,1);save();renderRows();force=true});
+rowsEl.addEventListener('click',e=>{if(e.target.classList.contains('who')){const r=S.rows[+e.target.closest('.row').dataset.i];r.who={ab:'a',a:'b',b:'ab'}[r.who||'ab'];e.target.dataset.w=r.who;e.target.textContent=WHO[r.who];save();force=true;return}
+ if(!e.target.classList.contains('del'))return;S.rows.splice(+e.target.closest('.row').dataset.i,1);save();renderRows();force=true});
 $('add').onclick=()=>{const last=S.rows[S.rows.length-1];S.rows.push({t:last&&last.t!=null?Math.round((last.t+3)*10)/10:null,text:'',scene:'auto'});save();renderRows();rowsEl.querySelector('.row:last-child .tx').focus()};
 function parseLRC(txt){const out=[];for(const line of txt.split(/\r?\n/)){const tags=[...line.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)];if(!tags.length)continue;
- const text=line.replace(/\[[^\]]*\]/g,'').trim();for(const m of tags)out.push({t:Math.round((+m[1]*60+parseFloat(m[2].replace(':','.')))*10)/10,text:text||'♪',scene:text?'auto':'ballo'})}
+ const text=line.replace(/\[[^\]]*\]/g,'').trim();for(const m of tags)out.push({t:Math.round((+m[1]*60+parseFloat(m[2].replace(':','.')))*10)/10,text:text||'♪',scene:'auto'})}
  return out.sort((a,b)=>a.t-b.t)}
 $('split').onclick=()=>{const raw=$('paste').value;if(/\[\d+:\d+/.test(raw)){const rows=parseLRC(raw);if(rows.length){S.rows=rows;$('paste').value='';save();renderRows();force=true;$('msg').textContent=`Fatto: ${rows.length} righe con i tempi già pronti. Vai al player!`;return}}
  const lines=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
@@ -332,7 +536,12 @@ const offUI=()=>{$('off').textContent=(S.off>0?'+':'')+S.off.toFixed(1).replace(
 $('om').onclick=()=>{S.off=Math.round((S.off-.5)*10)/10;save();offUI()};$('op').onclick=()=>{S.off=Math.round((S.off+.5)*10)/10;save();offUI()};
 $('bar').addEventListener('pointerdown',e=>{const b=$('bar').getBoundingClientRect();seek((e.clientX-b.left)/b.width*total())});
 let last=null,force=true;
-function draw(i,T){const name=i<0?'intro':scOf(T[i]);$('stage').innerHTML=DEFS+bg()+SCENES[name]();
+let TLv=-1,TLm='',TLc=null;
+function tl(){if(TLv!==ver||!TLc){const T=timed();TLc={T,G:T.map((r,i)=>segsFor(r,r.t,i+1<T.length?T[i+1].t:r.t+5))};TLv=ver}return TLc}
+function stateAt(tv){const{T,G}=tl();let i=-1;for(let k=0;k<T.length;k++){if(T[k].t<=tv)i=k;else break}
+ if(i<0)return{T,i,j:0,sc:'intro',who:''};let j=0;G[i].forEach((g,k)=>{if(g.t<=tv)j=k});return{T,i,j,sc:G[i][j].sc,who:T[i].who||'ab'}}
+const stKey=st=>[st.i,st.j,st.sc,st.who,MODE,st.i>=0?st.T[st.i].text:st.T.length].join('|');
+function draw(st){const i=st.i,T=st.T;$('stage').innerHTML=DEFS+sceneMarkup(st.sc,st.who);
  const p=$('lyr');p.textContent=i>=0?T[i].text:(T.length?'♪':(S.rows.length?'Segna i tempi con «Tap a tempo»':'Incolla il testo nella scheda «Testo»'));
  p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
  const n=T.length,w=Math.max(0,Math.min(i-6,n-13));$('dots').innerHTML=many(Math.min(n,13),k=>`<i class="${w+k===i?'on':''}"></i>`)}
@@ -340,18 +549,17 @@ function loop(){requestAnimationFrame(loop);
  if(!$('tap').hidden)$('tapTm').textContent=fmt(now());
  const on=running();$('eq').classList.toggle('on',on);
  if($('vPl').hidden)return;
- const T=timed(),tt=total();let t=now();
+ const tt=total();let t=now();
  if(!hasA&&C.run&&t>tt){stop();t=now()}
- const tv=t+S.off;let i=-1;for(let k=0;k<T.length;k++){if(T[k].t<=tv)i=k;else break}
- const key=i>=0?i+'|'+T[i].text+'|'+scOf(T[i]):'intro'+T.length;
- if(force||key!==last){draw(i,T);last=key;force=false}
+ const st=stateAt(t+S.off),key=stKey(st);
+ if(force||key!==last){draw(st);last=key;force=false}
  $('fill').style.width=Math.min(100,t/tt*100)+'%';$('cur').textContent=fmtS(t);$('tot').textContent=fmtS(tt);
  const icon=on?'p':'s';if($('play').dataset.ic!==icon){$('play').dataset.ic=icon;$('play').innerHTML=on?PAUSE:PLAY;$('play').setAttribute('aria-label',on?'Pausa':'Play')}}
 /* video */
 let actx=null,adest=null,recFinish=null;
 function audioStream(){if(!hasA)return null;try{if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaElementSource(aud);adest=actx.createMediaStreamDestination();src.connect(actx.destination);src.connect(adest)}actx.resume();return adest.stream}catch(e){return null}}
 const CSS=document.querySelector('style').textContent;
-function sceneImg(markup,tau){const svg=`<svg xmlns="http://www.w3.org/2000/svg" id="stage" viewBox="0 0 400 260" width="800" height="520" preserveAspectRatio="xMidYMid slice" style="--t:${tau.toFixed(3)}s"><style>${CSS}#stage *{animation-play-state:paused!important}</style>${DEFS}${bg()}${markup}</svg>`;
+function sceneImg(markup,tau){const svg=`<svg xmlns="http://www.w3.org/2000/svg" id="stage" viewBox="0 0 400 260" width="800" height="520" preserveAspectRatio="xMidYMid slice" style="--t:${tau.toFixed(3)}s"><style>${CSS}#stage *{animation-play-state:paused!important}</style>${DEFS}${markup}</svg>`;
  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return img.decode().then(()=>img)}
 function wrap(ctx,text,maxW){const out=[];let line='';for(const w of text.split(/\s+/)){const tryL=line?line+' '+w:w;if(ctx.measureText(tryL).width>maxW&&line){out.push(line);line=w}else line=tryL}if(line)out.push(line);return out}
 function drawFrame(ctx,img,i,T,t,end){const W=720;
@@ -378,19 +586,21 @@ async function makeVideo(){const T=timed();
  const cv=$('recCv'),ctx=cv.getContext('2d'),stream=cv.captureStream(30);if(as)as.getAudioTracks().forEach(tr=>stream.addTrack(tr));
  const mime=pickMime(),rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5e6}:{}),chunks=[];
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- const end=hasA&&isFinite(aud.duration)?aud.duration:total();let recording=true,idx=-2,sceneT=0,markup='',img=null;
+ const end=hasA&&isFinite(aud.duration)?aud.duration:total();let recording=true,idx='',sceneT=0,markup='',img=null;
  rec.onstop=()=>{const type=rec.mimeType||mime||'video/webm',ext=type.includes('mp4')?'mp4':'webm',blob=new Blob(chunks,{type}),a=$('recDl');
   a.href=URL.createObjectURL(blob);a.download=`lyriballs-${(S.title||'video').toLowerCase().replace(/[^a-z0-9]+/g,'-')}.${ext}`;a.textContent=`Scarica il video (${ext.toUpperCase()})`;a.hidden=false;a.click();
   $('recSt').textContent=ext==='mp4'?'Video pronto!':'Video pronto! (formato WebM: questo browser non registra MP4)';$('recStop').textContent='Chiudi'};
  const finish=()=>{if(!recording)return;recording=false;if(hasA)aud.pause();try{rec.stop()}catch(e){}};recFinish=finish;
  if(hasA){aud.currentTime=0;await aud.play().catch(()=>{})}const t0=performance.now();rec.start(500);
  const tn=()=>hasA?aud.currentTime:(performance.now()-t0)/1000;
- while(recording){const t=tn(),tv=t+S.off;let i=-1;for(let k=0;k<T.length;k++){if(T[k].t<=tv)i=k;else break}
-  if(i!==idx){idx=i;sceneT=t;markup=SCENES[i<0?'intro':scOf(T[i])]()}
+ while(recording){const t=tn(),st=stateAt(t+S.off),i=st.i,k2=stKey(st);
+  if(k2!==idx){idx=k2;sceneT=t;markup=sceneMarkup(st.sc,st.who)}
   try{img=await sceneImg(markup,Math.max(0,tn()-sceneT))}catch(e){}
   drawFrame(ctx,img,i,T,tn(),end);$('recSt').textContent=`Registrazione… ${fmtS(tn())} / ${fmtS(end)}`;
   if(tn()>=end||(hasA&&aud.ended))finish();await new Promise(r=>requestAnimationFrame(r))}}
 $('vid').onclick=makeVideo;
+const charUI=()=>document.querySelectorAll('#chars button').forEach(b=>b.classList.toggle('on',b.dataset.c===MODE));
+$('chars').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=L.char=b.dataset.c;save();charUI();force=true};charUI();
 $('recStop').onclick=()=>{if(recFinish&&$('recStop').textContent!=='Chiudi'){recFinish();recFinish=null}else{$('rec').hidden=true;seek(0)}};
 function show(v){$('vEd').hidden=v!=='ed';$('vPl').hidden=v!=='pl';$('tEd').classList.toggle('on',v==='ed');$('tPl').classList.toggle('on',v==='pl');force=true;scrollTo(0,0)}
 $('tEd').onclick=()=>show('ed');$('tPl').onclick=()=>show('pl');$('goPl').onclick=()=>show('pl');

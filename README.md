@@ -10,3 +10,9 @@ Palline animate che recitano il testo di una canzone, frase per frase, a tempo.
 3. Scheda **Player**: premi play e goditi l'animazione. *Sincro* corregge anticipo/ritardo.
 
 Il testo resta salvato solo nel tuo browser: il sito non contiene testi di canzoni.
+
+## Novità
+- **Omini o palline**: scegli i personaggi nel Player.
+- **Oltre 40 scene** (amore, litigi, addii, festa, perreo, spazio, auto, gasolina, soldi, mala, fuoco, spiaggia…) scelte dalle parole della frase, in spagnolo, italiano e inglese.
+- **Più scene nella stessa frase**: «peleamos, nos arreglamos» → litigio, poi pace.
+- **Chi canta**: per ogni riga scegli blu, rosa o tutti; chi canta muove la bocca.
