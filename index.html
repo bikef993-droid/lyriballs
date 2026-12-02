@@ -157,6 +157,13 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 .p-dj{animation:bnc .5s ease-in-out infinite}.p-dj .aL{animation:scr .25s infinite alternate}.p-dj .aR{animation:scrR .5s infinite alternate}
 @keyframes scr{from{transform:rotate(-40deg)}to{transform:rotate(-12deg)}}@keyframes scrR{from{transform:rotate(-50deg)}to{transform:rotate(-82deg)}}
 .p-no .hd{animation:no .8s ease-in-out infinite}.p-no .aL{transform:rotate(40deg)}.p-no .aR{transform:rotate(-40deg)}
+.p-hips{animation:hips .9s ease-in-out infinite}@keyframes hips{0%,100%{transform:rotate(-7deg) translateX(-4px)}50%{transform:rotate(7deg) translateX(4px)}}.p-hips .aL{transform:rotate(30deg)}.p-hips .aR{transform:rotate(-30deg)}
+.p-sway{animation:sw2 2s ease-in-out infinite}@keyframes sw2{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}.p-sway .aR{transform:rotate(-80deg)}.p-sway .aL{transform:rotate(-62deg)}
+.p-pose{animation:bob 1.6s ease-in-out infinite}.p-pose .aR{transform:rotate(-172deg)}.p-pose .aL{transform:rotate(-28deg)}.p-pose .hd{transform:rotate(-8deg)}
+.p-finger{animation:bob 1.6s ease-in-out infinite}.p-finger .aR{animation:wag .35s ease-in-out infinite alternate}@keyframes wag{from{transform:rotate(-135deg)}to{transform:rotate(-165deg)}}.p-finger .aL{transform:rotate(-30deg)}
+.kissfly{animation:kf 1.8s ease-out infinite}@keyframes kf{from{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}to{transform:translate(-100px,-14px) scale(1.2);opacity:0}}
+.toward{animation:toward 3.2s ease-out both}@keyframes toward{from{transform:translateX(-170px)}}
+.wag{animation:wagT .25s ease-in-out infinite alternate;transform-origin:100% 100%!important}@keyframes wagT{to{transform:rotate(25deg)}}
 .mth{animation:mth .22s ease-in-out infinite alternate}@keyframes mth{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 .away{animation:away 3s ease-in both}@keyframes away{to{transform:translateX(170px)}}
 .spinS{animation:spin 20s linear infinite}.spinF{animation:spin .4s linear infinite}.spinX2{animation:spin 1s linear infinite}
@@ -228,6 +235,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
   <button id="play" class="play" aria-label="Play"></button>
   <button id="nxt" class="btn round" aria-label="Frase successiva"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
  </div>
+ <label class="chk" id="chW" hidden><input type="checkbox" id="chC"> <span>Coreografia su misura per questa canzone</span></label>
  <div class="chars" id="chars"><button data-c="omini">Omini</button><button data-c="palline">Palline</button></div>
  <div class="sync"><span>Sincro</span><button class="btn" id="om">−0,5 s</button><b id="off">0,0 s</b><button class="btn" id="op">+0,5 s</button></div>
  <div class="box" style="margin-top:16px">
@@ -286,7 +294,7 @@ const parse=v=>{v=String(v).trim().replace(',','.');if(!v)return null;let t;if(v
 let MODE=L.char||'omini',SING='';
 const FL=200;
 const DEFS='<defs><radialGradient id="ga" cx=".35" cy=".3"><stop offset="0" stop-color="#93b4ff"/><stop offset="1" stop-color="#3a5fd9"/></radialGradient><radialGradient id="gb" cx=".35" cy=".3"><stop offset="0" stop-color="#ffa0a0"/><stop offset="1" stop-color="#e2404d"/></radialGradient>'
- +'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1736"/><stop offset="1" stop-color="#1b2d68"/></linearGradient>'
+ +'<radialGradient id="gr" cx=".35" cy=".3"><stop offset="0" stop-color="#9fe0a8"/><stop offset="1" stop-color="#3f8f4f"/></radialGradient><radialGradient id="gd" cx=".35" cy=".3"><stop offset="0" stop-color="#f3d2a8"/><stop offset="1" stop-color="#c9925a"/></radialGradient><radialGradient id="gm" cx=".35" cy=".3"><stop offset="0" stop-color="#f1c9e6"/><stop offset="1" stop-color="#b86aa8"/></radialGradient><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1736"/><stop offset="1" stop-color="#1b2d68"/></linearGradient>'
  +'<linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#bfe6ff"/></linearGradient>'
  +'<linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2a8a"/><stop offset=".55" stop-color="#ff6f61"/><stop offset="1" stop-color="#ffc36b"/></linearGradient>'
  +'<radialGradient id="space" cx=".7" cy=".3" r="1"><stop offset="0" stop-color="#2b1b5e"/><stop offset="1" stop-color="#05061a"/></radialGradient>'
@@ -383,22 +391,22 @@ const ITEM={
  mic:'<g transform="translate(0,24)"><rect x="-2.5" y="0" width="5" height="12" rx="2" fill="#333"/><circle cy="-2" r="5" fill="#bbb"/></g>'
 };
 function omino(x,who,pose,mood,o){
- const c=who==='a'?{b:'#3557c8',l:'#2a46a8'}:{b:'#e0435a',l:'#b8344a'};
- const flip=o.flip!=null?o.flip:who==='b',sing=SING&&(SING==='ab'||SING===who)&&!o.mute;
+ const c=COL[who]||COL.a;
+ const flip=o.flip!=null?o.flip:who!=='a',sing=SING&&(SING==='ab'||SING===who)&&!o.mute;
  const arm=(cls,ax,item)=>`<g transform="translate(${ax},-64)"><g class="${cls}"><path d="M0 0V24" stroke="${c.l}" stroke-width="6.5" stroke-linecap="round"/><circle cy="27" r="5" fill="${c.l}"/>${item||''}</g></g>`;
  const leg=(cls,lx)=>`<g transform="translate(${lx},-36)"><g class="${cls}"><path d="M0 0V30" stroke="${c.l}" stroke-width="7" stroke-linecap="round"/><ellipse cx="3" cy="34" rx="7" ry="4" fill="#fff"/></g></g>`;
- const hat=who==='a'?'<path d="M-21-32A21 20 0 0 1 21-32Z" fill="#ffd23f"/><path d="M10-34h17a3 3 0 0 1 0 5H10z" fill="#ffd23f"/>':'<g transform="translate(13,-40)"><path d="M0 0l-9-6v12zM0 0l9-6v12z" fill="#fff"/><circle r="3" fill="#ffd23f"/></g>';
+ const hat=HAT[who]||'';
  return `<g transform="translate(${x},${o.y||FL}) scale(${flip?-1:1},1)"><ellipse cy="2" rx="22" ry="4" fill="#000" opacity=".28"/><g class="${o.travel||''} hop"><g class="p-${pose}" style="--d:${who==='b'?.25:0}s">`
   +leg('lL',-7)+leg('lR',7)+arm('aL',-13)
-  +`<rect x="-14" y="-70" width="28" height="38" rx="12" fill="${c.b}"/>`+(who==='b'?`<path d="M-15-42h30l6 12h-42z" fill="${c.b}"/>`:`<path d="M-6-60h12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`)
+  +`<rect x="-14" y="-70" width="28" height="38" rx="12" fill="${c.b}"/>`+(who==='b'||who==='m'?`<path d="M-15-42h30l6 12h-42z" fill="${c.b}"/>`:`<path d="M-6-60h12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`)
   +arm('aR',13,ITEM[o.item])
-  +`<g transform="translate(0,-68)"><g class="hd"><g transform="translate(0,-22) scale(.68)"><circle r="32" fill="url(#g${who})"/>${face(mood,who,sing)}</g>${hat}</g></g>`
+  +`<g transform="translate(0,-68)"><g class="hd"><g transform="translate(0,-22) scale(.68)"><circle r="32" fill="url(#${GRAD[who]})"/>${face(mood,who,sing)}</g>${hat}</g></g>`
   +'</g></g></g>';
 }
 const BCLS={dance:'jump',up:'jump',jump:'jump',mic:'jump',spin:'spinX',angry:'shake',float:'flt',bounce:'bnc',dj:'bnc',no:'no'};
 function ball(x,who,pose,mood,o){
  const sing=SING&&(SING==='ab'||SING===who)&&!o.mute,cls=[(o.travel||'')+' hop',(BCLS[pose]||'bob')+(who==='b'?' d2':'')];
- return `<g transform="translate(${x},${(o.y||FL)-34})"><ellipse cy="36" rx="26" ry="5" fill="#000" opacity=".28"/>${cls.map(k=>`<g class="${k}">`).join('')}<circle r="32" fill="url(#g${who})"/>${face(mood,who,sing)}</g></g></g>`;
+ return `<g transform="translate(${x},${(o.y||FL)-34})"><ellipse cy="36" rx="26" ry="5" fill="#000" opacity=".28"/>${cls.map(k=>`<g class="${k}">`).join('')}<circle r="32" fill="url(#${GRAD[who]})"/>${face(mood,who,sing)}</g></g></g>`;
 }
 const A=(x,pose,mood,o={})=>(MODE==='palline'?ball:omino)(x,'a',pose,mood,o);
 const B=(x,pose,mood,o={})=>(MODE==='palline'?ball:omino)(x,'b',pose,mood,o);
@@ -454,6 +462,70 @@ const LIB=[
  ['coniglio','Stile','conej bunny conigli rabbit',()=>BG.day()+P.bunnies()+A(140,'dance','happy')+B(260,'bounce','happy')],
  ['sogno','Emozioni','sueño sueno soñ son dream sogn',()=>BG.night()+A(160,'idle','sleep',{mute:true})+P.think(250,74,heart(2.6))+P.zzz(186,108)]
 ];
+/* personaggi extra: rivale, papà, mamma */
+const COL={a:{b:'#3557c8',l:'#2a46a8'},b:{b:'#e0435a',l:'#b8344a'},r:{b:'#4b8f5a',l:'#3a7046'},d:{b:'#7a5a3a',l:'#5e4630'},m:{b:'#8a4fa8',l:'#6e3d88'}};
+const HAT={a:'<path d="M-21-32A21 20 0 0 1 21-32Z" fill="#ffd23f"/><path d="M10-34h17a3 3 0 0 1 0 5H10z" fill="#ffd23f"/>',
+ b:'<g transform="translate(13,-40)"><path d="M0 0l-9-6v12zM0 0l9-6v12z" fill="#fff"/><circle r="3" fill="#ffd23f"/></g>',
+ r:'<path d="M-20-30A20 19 0 0 1 20-30Z" fill="#222"/><circle cy="-46" r="4" fill="#222"/>',
+ d:'<path d="M-9-16q4 4 9 0q5 4 9 0q-2 6-9 5q-7 1-9-5z" fill="#3a2a1a"/><circle cx="-8" cy="-26" r="6" fill="none" stroke="#222" stroke-width="2"/><circle cx="8" cy="-26" r="6" fill="none" stroke="#222" stroke-width="2"/><path d="M-20-34A20 14 0 0 1 20-34" stroke="#ddd" stroke-width="5" fill="none"/>',
+ m:'<circle cy="-46" r="9" fill="#c9c2d8"/><path d="M-21-30A21 20 0 0 1 21-30Z" fill="#c9c2d8"/>'};
+const GRAD={a:'ga',b:'gb',r:'gr',d:'gd',m:'gm'};
+const X=(who)=>(x,pose,mood,o={})=>(MODE==='palline'?ball:omino)(x,who,pose,mood,o);
+const R=X('r'),Dad=X('d'),Mom=X('m');
+/* oggetti extra */
+Object.assign(P,{
+ kissfly:(x,y)=>at(x,y,heart(1.6),'kissfly')+at(x,y,heart(1.1),'kissfly',.8),
+ ringing:(x,y)=>at(x,y,'<rect x="-9" y="-16" width="18" height="30" rx="3" fill="#111"/><rect x="-6.5" y="-12" width="13" height="20" fill="#4fd1ff"/>'+heart(.6,'#ff4f8b').replace('<path','<path transform="translate(0,-6)"').replace(' transform="scale(0.6)"',''),'shake')+P.waves(x+18,y-2),
+ clock:(x,y,h)=>at(x,y,`<circle r="20" fill="#fff4dc" stroke="#c9a46a" stroke-width="4"/><path d="M0 0V-13" stroke="#222" stroke-width="3" stroke-linecap="round" transform="rotate(${h*30})"/><path d="M0 0V-16" stroke="#e23b3b" stroke-width="2" stroke-linecap="round" class="spin"/><circle r="2.5" fill="#222"/>`,'bob'),
+ school:()=>'<rect x="230" y="96" width="150" height="104" fill="#e8c28a"/><polygon points="222,98 305,60 388,98" fill="#c0503a"/><rect x="290" y="150" width="30" height="50" fill="#7a4a2a"/>'+many(4,i=>`<rect x="${242+i*36}" y="${110+(i>1?0:0)}" width="20" height="18" fill="#bfe6ff"/>`)+'<circle cx="305" cy="80" r="9" fill="#fff"/>'+TXT('ESCUELA',12,'#7a2a1a').replace('<text','<text x="305" y="140"'),
+ tree:(x)=>`<rect x="${x-7}" y="${FL-70}" width="14" height="70" fill="#7a4a2a"/><circle cx="${x}" cy="${FL-86}" r="34" fill="#3f9a4f"/><circle cx="${x-20}" cy="${FL-70}" r="22" fill="#4caf5c"/><circle cx="${x+22}" cy="${FL-72}" r="22" fill="#4caf5c"/>`,
+ dizzy:(x,y)=>at(x,y,many(3,i=>`<path transform="rotate(${i*120}) translate(18,0)" d="M0-6L1.5-1.5L6 0L1.5 1.5L0 6L-1.5 1.5L-6 0L-1.5-1.5Z" fill="#ffd23f"/>`),'spin'),
+ dogs:()=>[50,345].map((x,i)=>at(x,FL-2,'<ellipse cy="-12" rx="16" ry="11" fill="#c98a4b"/><circle cx="14" cy="-24" r="10" fill="#c98a4b"/><ellipse cx="10" cy="-26" rx="4" ry="8" fill="#8a5a2b" transform="rotate(20 10 -26)"/><circle cx="17" cy="-26" r="1.8" fill="#222"/><circle cx="23" cy="-22" r="2.2" fill="#222"/><path d="M-6 -2v4M8-2v4" stroke="#8a5a2b" stroke-width="4"/><g class="wag"><path d="M-15-16q-10-8-6-16" stroke="#8a5a2b" stroke-width="4" fill="none" stroke-linecap="round"/></g>','jump',i*.3)+at(x+22,FL-58,'<rect x="-22" y="-12" width="44" height="22" rx="11" fill="#fff"/>'+TXT('guau!',12,'#8a5a2b').replace('<text','<text y="4"'),'float',i*.5)).join('')
+});
+LIB.push(
+ ['verso','Azioni','voy_a voy_pa voy_por llego! vengo! ahí_voy alcanzo',()=>BG.moon()+A(240,'walk','happy',{travel:'toward'})+B(292,'idle','love')+P.hearts(2,272,88)],
+ ['genitori','Azioni','padres papá! mamá! tu_mamá tu_papá suegr',()=>BG.room()+A(110,'hold','sad',{item:'flower'})+B(175,'think','sus',{flip:false})+Dad(270,'finger','angry')+Mom(330,'cross','sus')],
+ ['seduce','Azioni','seduc provoc tentaci',()=>BG.club()+A(140,'idle','love')+B(258,'hips','love')+P.kissfly(240,118)+P.hearts(2,150,82)],
+ ['lento','Azioni','pegadito lento despacio suave',()=>BG.moon()+A(186,'sway','love')+B(214,'sway','love')+P.hearts(3,200,70)],
+ ['mostra','Azioni','modelo! pose posa',()=>BG.city()+P.flashes()+A(110,'idle','wow')+B(232,'pose','cool')+P.sparkle(232,96)],
+ ['ignora','Azioni','no_contesto ignor no_te_contesto no_contest',()=>BG.room()+A(150,'no','cool',{flip:true})+P.ringing(250,176)],
+ ['insonnia','Azioni','no_duermo insomnio desvel despierto',()=>BG.room()+A(170,'idle','wow',{mute:true})+P.clock(250,92,3)+P.ringing(232,180)],
+ ['rivale','Azioni','novio! rival tu_jevo',()=>BG.street()+B(90,'cross','cool',{flip:false})+A(150,'point','angry')+R(290,'walk','wow',{travel:'away',flip:false})],
+ ['scuola','Azioni','escuela school colegio scuola',()=>BG.day()+P.school()+P.tree(110)+A(150,'think','think',{mute:true})+B(300,'walk','happy',{flip:false})],
+ ['vertigini','Azioni','borracho mareado mareo',()=>BG.club()+A(170,'spin','wow')+P.dizzy(170,82)+B(255,'hold','sus')],
+ ['mezzanotte','Azioni','medianoche midnight las_12',()=>BG.moon()+P.clock(200,70,12)+A(100,'sad','sad')+B(200,'wave','sus',{flip:false})+R(320,'cross','sus')],
+ ['single','Azioni','soltero soltera single',()=>BG.club()+A(200,'dance','cool')+P.hearts(3,200,80)+P.confetti()],
+ ['cagnolini','Azioni','perrito perrita guau',()=>BG.street()+P.dogs()+A(150,'bounce','happy')+B(250,'dance','happy')]
+);
+/* coreografie su misura: secondi + scene (a|b = si alternano). Niente testo. */
+const CHOREO=[
+ {k:'yo voy',a:'zion,lennox',s:'0 coro|salti;10 verso|seduce|lento;25 amore|cotta;50 rivale;72 discoteca|perreo;90 verso|seduce|lento;132 mostra|cotta;162 discoteca|caos;172 verso|seduce|lento;210 salti|coro'},
+ {k:'que tu me quieres',a:'ozuna',s:'0 genitori;9 genitori|telefono;20 amore|bacio;31 genitori;42 genitori|abbraccio;54 barrio|mostra;75 genitori;85 amore|bacio;97 genitori;108 ricordi|scuse;119 gelosia;140 genitori;151 amore|lento;172 cotta;178 sogno;183 foto;185 strumentale'},
+ {k:'gasolina',a:'daddy,yankee',s:'0 auto;6 dj;10 perreo|discoteca;28 gasolina|auto;49 mostra|foto;69 gasolina|perreo;89 soldi;113 gelosia|rivale;133 perreo|discoteca;152 gasolina|perreo|caos'},
+ {k:'obsesion',a:'aventura',s:'0 strumentale;15 coro;22 insonnia;33 cotta|pensieroso;37 rivale;51 cotta|amore;59 sogno|amore;87 scuola;98 messaggi|telefono;120 ignora;127 ignora|sogno;159 pensieroso;170 cotta;174 pensieroso;181 amore;192 verso|regalo;199 lento;206 spiaggia|felicita;215 sogno|amore;248 strumentale'},
+ {k:'te bote',a:'',s:'0 strumentale;5 notte|pensieroso;23 porta;42 addio;49 porta|ballo;58 single;66 ignora;79 cuorerotto;89 rabbia|porta;104 porta|discoteca;111 single;122 cuorerotto|lacrime;131 lacrime;144 porta|single;160 gelosia|cuorerotto;170 lacrime;181 addio;193 porta;204 porta|discoteca;211 coro;222 dj;232 coro|salti;249 salti'},
+ {k:'dale don dale',a:'',s:'0 coro;10 perreo|salti;29 mostra|cotta;50 perreo|discoteca;70 coro|perreo;110 rivale|gelosia;131 discoteca|perreo;151 caos|perreo;191 dj'},
+ {k:'bebe',a:'6ix9ine,anuel',s:'0 seduce;18 seduce|gelosia;37 gelosia|rabbia;55 seduce|gelosia;75 rivale;94 pensieroso;103 sogno|cotta;112 soldi|mala;131 lento;143 perreo|lento;154 gelosia|seduce;171 seduce|perreo;190 seduce;209 notte'},
+ {k:'china',a:'anuel',s:'0 strumentale;14 ignora;35 discoteca|perreo;50 cotta|seduce;60 seduce|mostra;78 vertigini;86 seduce;96 vertigini;115 ignora;135 discoteca|perreo;150 soldi|pensieroso;169 addio|seduce;178 vertigini;187 ricordi|scuse;206 mezzanotte;224 scuse;229 ignora|seduce;243 spiaggia|aereo;261 scuse|pensieroso;281 discoteca|perreo;295 dj'},
+ {k:'happy birthday',a:'alfa',s:'0 coro;3 compleanno|salti;18 compleanno;26 discoteca|cotta;33 aereo|soldi;40 soldi;42 discoteca;48 mostra|brindisi;55 seduce;58 compleanno|salti;73 compleanno;81 discoteca|cotta;89 soldi|mala;97 foto;105 mala;113 compleanno|salti|discoteca;129 compleanno'},
+ {k:'conejita',a:'',s:'0 coro;8 cotta|mostra;25 coniglio|perreo;42 ricordi;58 cotta|seduce;67 coniglio|perreo;84 cotta|mostra;100 lento|seduce;118 amore;125 coniglio|perreo;142 cotta|mostra;159 dj;171 strumentale'},
+ {k:'perra',a:'balvin,tokischa',s:'0 mala;4 barrio;9 barrio|mala;14 coro;17 cagnolini|perreo;34 mala;42 aereo;44 perreo|cagnolini;56 discoteca;58 citta;61 aereo|citta;66 coro;68 cagnolini|perreo;87 barrio;97 perreo;102 citta;107 mala|mostra;117 cagnolini|perreo;137 dj;153 salti'},
+ {k:'muevelo',a:'',s:'0 coro;5 ballo|salti;24 perreo|coro;40 seduce|mostra;56 discoteca|soldi;73 ballo|perreo|salti;105 foto|discoteca;122 ballo|caos;138 ballo|perreo;154 coro|salti;171 dj'},
+ {k:'4k',a:'alfa',s:'0 coro;4 foto|rabbia;10 foto|mostra;12 foto|perreo;36 soldi;38 brindisi|discoteca;44 aereo;48 auto;52 foto|mostra;60 foto|perreo;68 regalo;73 seduce;81 soldi|brindisi;90 caos;99 foto|perreo;120 soldi|rivale;132 mala;142 soldi|auto;148 sogno;155 foto|perreo;181 dj;194 salti'},
+ {k:'delincuente',a:'tokischa',s:'0 coro;4 mala|mostra;19 barrio;34 caos;44 perreo|mala;63 barrio|mostra;85 dj;105 mala|perreo;133 caos;150 mostra|mala;178 perreo|mala;198 felicita;219 salti'},
+ {k:'x o x o',a:'',s:'0 strumentale;8 ballo|discoteca;20 discoteca|brindisi;31 soldi|regalo;38 brindisi;45 perreo;53 soldi;60 caos|discoteca;66 lento;68 mostra;75 amore;82 soldi;97 coro;106 seduce|cotta;113 lento;115 perreo|lento;125 seduce;135 soldi|regalo;144 brindisi|discoteca;151 regalo;154 appuntamento;160 lento|bacio;166 soldi|regalo;181 caos;189 perreo|discoteca;203 coro;205 dj'},
+ {k:'ay vamos',a:'balvin',s:'0 strumentale;10 litigio|pace;22 coro;28 litigio|pace|amore;34 coro;39 lacrime;45 coro;50 litigio|pace;56 coro;61 lacrime;66 telefono;70 citta;76 scuse|barrio;82 amore|cotta;88 coro;94 litigio|pace;100 coro;105 lacrime;110 pace|abbraccio;121 amore;130 pace|lento;144 coro;149 litigio|pace;155 coro;161 lacrime;165 coro;168 pace|amore;185 dj;188 discoteca;193 salti;198 strumentale'},
+ {k:'me jalo',a:'fuerza,frontera',s:'0 strumentale;24 cotta;28 gelosia;40 pensieroso;44 gelosia|pensieroso;47 telefono;58 insonnia;64 telefono|mezzanotte;68 abbraccio;85 verso;89 verso|abbraccio;95 insonnia|felicita;110 coro;121 telefono|gelosia;132 insonnia;142 abbraccio|amore;157 verso;163 verso|abbraccio;172 insonnia|amore'},
+ {k:'mala',a:'6ix9ine,anuel',s:'0 coro;9 mostra|mala;19 mala|perreo;38 coro;41 seduce;48 mala|perreo;57 mostra|seduce;67 coro|discoteca;76 soldi|mala;96 mala|perreo;115 coro;122 seduce|mostra;133 mala|perreo;154 caos;170 mala|perreo;181 mala;191 salti'},
+ {k:'fuera del planeta',a:'',s:'0 coro;11 spazio|perreo;31 seduce|spazio;42 perreo|discoteca;62 spazio|perreo;83 coro|spazio;101 spazio;122 seduce|discoteca;153 spazio|caos;184 spazio|salti;199 dj'},
+ {k:'safaera',a:'',s:'0 caos;11 perreo|barrio;34 mostra|perreo;58 caos;67 perreo|caos;92 mala|barrio;103 perreo|discoteca;133 caos|perreo;151 dj;157 perreo|fuoco;192 caos;200 perreo|caos|fuoco;240 lento|seduce;252 caos|salti;286 dj'}
+].map(c=>({...c,e:c.s.split(';').map(x=>{const[t,l]=x.split(' ');return[+t,l.split('|')]})}));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function choreoFor(song){const t=' '+norm(song.title)+' ',ar=norm(song.artist+' '+song.title);
+ return CHOREO.find(c=>t.includes(' '+c.k+' ')&&(!c.a||c.a.split(',').some(x=>ar.includes(x))))||null}
+function choreoAt(ch,tv){const e=ch.e;let n=-1;for(let k=0;k<e.length;k++){if(e[k][0]<=tv)n=k;else break}if(n<0)return null;
+ const[t0,l]=e[n],t1=n+1<e.length?e[n+1][0]:t0+20,per=Math.max(2.5,Math.min(5,(t1-t0)/l.length)),m=Math.floor((tv-t0)/per)%l.length;return{sc:l[m],j:n*10+m}}
+
 const SC={},SCG={},SCF={};LIB.forEach(([k,g,,f])=>{SC[k]=k==='cuorerotto'?'Cuore spezzato':k==='felicita'?'Felicità':k==='citta'?'Città':k[0].toUpperCase()+k.slice(1);SCG[k]=g;SCF[k]=f});
 SCF.intro=()=>BG.night()+A(150,'idle','happy',{mute:true})+B(250,'idle','happy',{mute:true})+P.notes(2,200,104);
 const KWR=LIB.filter(e=>e[2]).map(([k,,w])=>[k,w.split(' ').filter(Boolean).map(s=>{const full=s.endsWith('!');s=s.replace('!','').replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/_/g,'\\s+');return new RegExp('(^|[^\\p{L}])'+s+(full?'(?![\\p{L}])':''),'iu')})]);
@@ -500,7 +572,8 @@ $('split').onclick=()=>{const raw=$('paste').value;if(/\[\d+:\d+/.test(raw)){con
  if(!lines.length){$('msg').textContent='Prima incolla il testo nel riquadro.';return}
  S.rows=lines.map(text=>({t:null,text,scene:'auto'}));$('paste').value='';save();renderRows();force=true;
  $('msg').textContent=`Fatto: ${lines.length} righe create. Ora premi «Tap a tempo».`};
-const hdr=()=>{$('pT').textContent=S.title||'La tua canzone';$('pA').textContent=S.artist||'Artista';$('bigT').textContent=S.title||'La tua canzone';$('bigA').textContent=S.artist||'Artista'};
+const chUI=()=>{const c=choreoFor(S);$('chW').hidden=!c;$('chC').checked=!S.noCh};
+const hdr=()=>{chUI();$('pT').textContent=S.title||'La tua canzone';$('pA').textContent=S.artist||'Artista';$('bigT').textContent=S.title||'La tua canzone';$('bigA').textContent=S.artist||'Artista'};
 $('fT').value=S.title;$('fA').value=S.artist;
 $('fT').oninput=e=>{S.title=e.target.value;save();hdr();renderSongs()};$('fA').oninput=e=>{S.artist=e.target.value;save();hdr()};
 
@@ -594,7 +667,10 @@ $('fmts').onclick=e=>{const b=e.target.closest('button');if(b){L.fmt=b.dataset.f
 let last=null,force=true,lastK=-1;
 let TLv=-1,TLc=null;
 function tl(){if(TLv!==ver||!TLc){const T=timed();TLc={T,G:T.map((r,i)=>segsFor(r,r.t,i+1<T.length?T[i+1].t:r.t+5))};TLv=ver}return TLc}
+let CHc=null,CHv=-1;const curCh=()=>{if(CHv!==ver){CHc=S.noCh?null:choreoFor(S);CHv=ver}return CHc};
 function stateAt(tv){const{T,G}=tl();let i=-1;for(let k=0;k<T.length;k++){if(T[k].t<=tv)i=k;else break}
+ const ch=curCh(),man=i>=0&&T[i].scene&&T[i].scene!=='auto';
+ if(ch&&!man){const c=choreoAt(ch,tv);if(c)return{T,i,j:c.j,sc:c.sc,who:i>=0?(T[i].who||'ab'):'none'}}
  if(i<0)return{T,i,j:0,sc:'intro',who:''};let j=0;G[i].forEach((g,k)=>{if(g.t<=tv)j=k});return{T,i,j,sc:G[i][j].sc,who:T[i].who||'ab'}}
 const stKey=st=>[st.i,st.j,st.sc,st.who,MODE,st.i>=0?st.T[st.i].text:st.T.length].join('|');
 const words=s=>s.split(/\s+/).filter(Boolean);
@@ -666,6 +742,7 @@ async function makeVideo(){
   drawFrame(ctx,img,st.i,st.T,tn()-a,b-a,kWords(st,tn()+S.off),fm);$('recSt').textContent=`Registrazione… ${fmtS(tn()-a)} / ${fmtS(b-a)}`;
   if(tn()>=b||(hasA&&aud.ended))finish();await new Promise(r=>requestAnimationFrame(r))}}
 $('vid').onclick=makeVideo;
+$('chC').onchange=e=>{S.noCh=!e.target.checked;save();force=true};
 const charUI=()=>document.querySelectorAll('#chars button').forEach(b=>b.classList.toggle('on',b.dataset.c===MODE));
 $('chars').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=L.char=b.dataset.c;save();charUI();force=true};charUI();
 $('recStop').onclick=()=>{if(recFinish&&$('recStop').textContent!=='Chiudi'){recFinish();recFinish=null}else{$('rec').hidden=true;seek(clip().a)}};

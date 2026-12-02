@@ -19,3 +19,5 @@ Il testo resta salvato solo nel tuo browser: il sito non contiene testi di canzo
 - **Ritmo**: con la canzone caricata gli omini saltano sui colpi, l'equalizzatore si muove e la scena lampeggia sui drop.
 - **Karaoke**: ogni parola si colora mentre viene cantata (anche nel video).
 - **Taglia il pezzo e loop**, **velocità** 0,75×/1×/1,25×, video **verticale o quadrato**.
+- **Coreografie su misura** per 20 canzoni (Yo Voy, Dile Que Tú Me Quieres, Gasolina, Obsesión, Te Boté, Dale Don Dale, Bebe, China, Happy Birthday, Conejita, Perra, Muévelo, 4K, Delincuente, X.O.X.O., Ay Vamos, Me Jalo, Mala, Fuera del Planeta, Safaera): si attivano da sole quando cerchi la canzone. Il sito salva solo tempi e azioni, mai il testo.
+- Nuove azioni: lui va verso di lei, i genitori, seduzione, ballo lento, lei che posa, chiamata ignorata, notti insonni, il rivale, la scuola, giramento di testa, mezzanotte, single, cagnolini.
