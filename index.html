@@ -46,6 +46,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 .big{width:100%;min-height:52px;font-size:17px}
 .songbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .brand{text-align:center;font:700 15px Fredoka;letter-spacing:.02em;margin:14px 0 -4px;color:var(--mut)}
+.res{display:block;width:100%;text-align:left;background:rgba(255,255,255,.08);border:0;border-radius:12px;padding:10px 12px;color:#fff;font:16px Nunito;margin-top:8px;cursor:pointer;min-height:44px}
+.res b{display:block;font-weight:800}.res small{color:var(--mut);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;margin-left:6px;background:#7dff9a;color:#123}.tag.no{background:rgba(255,255,255,.2);color:#fff}
 .file{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px dashed rgba(255,255,255,.35);border-radius:12px;color:#fff;font-weight:700;margin-bottom:10px;cursor:pointer}
 .file input{display:none}
 .row{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:6px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}
@@ -112,6 +115,12 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 <nav class="tabs"><button id="tEd" class="on">Testo</button><button id="tPl">Player</button></nav>
 <main>
 <section id="vEd">
+ <div class="box">
+  <h2>Cerca la canzone</h2>
+  <p class="hint">Scrivi titolo e artista: testo e tempi arrivano da soli (da lrclib.net).</p>
+  <div class="songbar"><input id="q" type="search" placeholder="Es. titolo + artista" autocomplete="off" enterkeyhint="search"><button id="qGo" class="btn pri">Cerca</button></div>
+  <div id="found"></div>
+ </div>
  <div class="box">
   <h2>Le tue canzoni</h2>
   <div class="songbar"><select id="song" aria-label="Scegli canzone"></select><button id="newS" class="btn pri">＋ Nuova</button></div>
@@ -241,7 +250,11 @@ rowsEl.addEventListener('change',e=>{const row=e.target.closest('.row');if(!row)
 rowsEl.addEventListener('input',e=>{if(!e.target.classList.contains('tx'))return;S.rows[+e.target.closest('.row').dataset.i].text=e.target.value;save()});
 rowsEl.addEventListener('click',e=>{if(!e.target.classList.contains('del'))return;S.rows.splice(+e.target.closest('.row').dataset.i,1);save();renderRows();force=true});
 $('add').onclick=()=>{const last=S.rows[S.rows.length-1];S.rows.push({t:last&&last.t!=null?Math.round((last.t+3)*10)/10:null,text:'',scene:'auto'});save();renderRows();rowsEl.querySelector('.row:last-child .tx').focus()};
-$('split').onclick=()=>{const lines=$('paste').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+function parseLRC(txt){const out=[];for(const line of txt.split(/\r?\n/)){const tags=[...line.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)];if(!tags.length)continue;
+ const text=line.replace(/\[[^\]]*\]/g,'').trim();for(const m of tags)out.push({t:Math.round((+m[1]*60+parseFloat(m[2].replace(':','.')))*10)/10,text:text||'♪',scene:text?'auto':'ballo'})}
+ return out.sort((a,b)=>a.t-b.t)}
+$('split').onclick=()=>{const raw=$('paste').value;if(/\[\d+:\d+/.test(raw)){const rows=parseLRC(raw);if(rows.length){S.rows=rows;$('paste').value='';save();renderRows();force=true;$('msg').textContent=`Fatto: ${rows.length} righe con i tempi già pronti. Vai al player!`;return}}
+ const lines=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
  if(!lines.length){$('msg').textContent='Prima incolla il testo nel riquadro.';return}
  S.rows=lines.map(text=>({t:null,text,scene:'auto'}));$('paste').value='';save();renderRows();force=true;
  $('msg').textContent=`Fatto: ${lines.length} righe create. Ora premi «Tap a tempo».`};
@@ -258,6 +271,21 @@ $('newS').onclick=()=>{L.songs.push(blank());switchSong(L.songs.length-1);$('fT'
 let delArm=0;
 $('delS').onclick=()=>{const b=$('delS');if(Date.now()-delArm>4000){delArm=Date.now();b.textContent='Tocca di nuovo per eliminarla';setTimeout(()=>{b.textContent='Elimina questa canzone'},4000);return}
  delArm=0;b.textContent='Elimina questa canzone';L.songs.splice(L.cur,1);if(!L.songs.length)L.songs.push(blank());switchSong(Math.min(L.cur,L.songs.length-1))};
+
+/* ricerca automatica */
+let found=[];
+async function search(){const q=$('q').value.trim(),box=$('found');if(!q)return;box.innerHTML='<p class="hint">Cerco…</p>';
+ try{const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q));if(!r.ok)throw 0;const d=await r.json();
+  found=d.filter(x=>!x.instrumental&&(x.syncedLyrics||x.plainLyrics)).sort((a,b)=>(!!b.syncedLyrics)-(!!a.syncedLyrics)).slice(0,8);
+  box.innerHTML=found.length?found.map((x,i)=>`<button class="res" data-k="${i}"><b>${esc(x.trackName||'')}${x.syncedLyrics?'<span class="tag">a tempo</span>':'<span class="tag no">solo testo</span>'}</b><small>${esc(x.artistName||'')}${x.duration?' · '+fmtS(x.duration):''}</small></button>`).join(''):'<p class="hint">Nessun risultato. Prova a scrivere titolo e artista in modo diverso.</p>'}
+ catch(e){box.innerHTML='<p class="hint">Ricerca non riuscita. Controlla la connessione. (Dentro l\'anteprima di Claude la ricerca è bloccata: usa il sito bikef993-droid.github.io/lyriballs)</p>'}}
+$('qGo').onclick=search;$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
+$('found').addEventListener('click',e=>{const b=e.target.closest('.res');if(!b)return;const x=found[+b.dataset.k];
+ const synced=!!x.syncedLyrics;
+ const song={title:x.trackName||'',artist:x.artistName||'',off:0,dur:x.duration||0,rows:synced?parseLRC(x.syncedLyrics):(x.plainLyrics||'').split(/\r?\n/).map(t=>t.trim()).filter(Boolean).map(text=>({t:null,text,scene:'auto'}))};
+ const empty=!S.rows.length&&!S.title;if(empty)L.songs[L.cur]=song;else L.songs.push(song);
+ switchSong(empty?L.cur:L.songs.length-1);$('found').innerHTML='';$('q').value='';
+ if(synced)show('pl');else $('msg').textContent='Questa versione non ha i tempi: usa «Tap a tempo».'});
 
 /* orologio: audio caricato oppure cronometro interno */
 const aud=new Audio();let hasA=false;const C={run:false,base:0,t0:0};
@@ -286,7 +314,7 @@ document.addEventListener('keydown',e=>{if(!$('tap').hidden&&!$('hit').hidden&&e
 /* player */
 const PLAY='<svg width="28" height="28" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#2a2272"/></svg>',PAUSE='<svg width="28" height="28" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#2a2272"/></svg>';
 const timed=()=>S.rows.filter(r=>r.t!=null&&r.text.trim()).sort((a,b)=>a.t-b.t);
-const total=()=>hasA&&isFinite(aud.duration)?aud.duration:((timed().slice(-1)[0]||{t:0}).t+6);
+const total=()=>hasA&&isFinite(aud.duration)?aud.duration:Math.max((timed().slice(-1)[0]||{t:0}).t+6,S.dur||0);
 $('play').onclick=()=>{if(running())stop();else if(!hasA&&now()<.05)countdown(()=>start(0));else start(null)};
 $('rew').onclick=()=>{stop();seek(0)};
 $('nxt').onclick=()=>{const T=timed(),t=now()+S.off,n=T.find(r=>r.t>t+.05);if(n)seek(n.t-S.off)};
