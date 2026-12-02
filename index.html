@@ -62,7 +62,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 .chk{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:15px;min-height:44px}
 .chk input{width:22px;height:22px;min-height:0;accent-color:#ff4f8b}
 .lyr p span{color:rgba(255,255,255,.62);transition:color .12s}.lyr p span.on{color:#ffd23f}
-.chars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 14px}
+.chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 14px}
 .chars button{min-height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:700 15px Nunito;cursor:pointer}
 .chars button.on{background:#fff;color:#2a2272}
 .row .tm{font-variant-numeric:tabular-nums;text-align:right;padding:8px}
@@ -101,7 +101,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 .cd{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(12,8,36,.75);font:700 120px Fredoka}
 .cd span{animation:pop .4s ease-out}
 /* animazioni delle scene */
-#stage g,#stage path,#stage rect,#stage circle,#stage polygon,#stage text{transform-box:fill-box;transform-origin:center}
+#stage [class]{transform-box:fill-box;transform-origin:center}
 .bob{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
 .jump{animation:jump .6s ease-in-out infinite}@keyframes jump{50%{transform:translateY(-30px)}}
 .d2{--d:.3s}
@@ -120,6 +120,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 .tw{animation:tw 2.4s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
 .tear{animation:fall 1.6s ease-in infinite}
 #stage .aL,#stage .aR,#stage .lL,#stage .lR,#stage .hd{transform-box:view-box;transform-origin:0 0}
+#stage.frozen *{animation-play-state:paused!important}
 #stage .hop{translate:0 calc(var(--hop,0) * -13px)}
 #stage .beatfx{opacity:calc(var(--flash,0) * .13);pointer-events:none}
 .p-idle,.p-wave,.p-hug,.p-point,.p-hold,.p-phone,.p-no{animation:bob 1.6s ease-in-out infinite}
@@ -225,7 +226,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
  <button id="goPl" class="btn pri big">Vai al player ▶</button>
 </section>
 <section id="vPl" hidden>
- <div class="card"><svg id="stage" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"></svg><div class="lyr"><p id="lyr"></p></div></div>
+ <div class="card"><svg id="stage" class="frozen" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"></svg><div class="lyr"><p id="lyr"></p></div></div>
  <div class="dots" id="dots"></div>
  <h1 id="bigT"></h1><p class="art" id="bigA"></p>
  <div class="bar" id="bar"><div class="track"><div id="fill"></div></div></div>
@@ -236,7 +237,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
   <button id="nxt" class="btn round" aria-label="Frase successiva"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button>
  </div>
  <label class="chk" id="chW" hidden><input type="checkbox" id="chC"> <span>Coreografia su misura per questa canzone</span></label>
- <div class="chars" id="chars"><button data-c="omini">Omini</button><button data-c="palline">Palline</button></div>
+ <div class="chars" id="chars"><button data-c="persone">Persone</button><button data-c="omini">Omini</button><button data-c="palline">Palline</button></div>
  <div class="sync"><span>Sincro</span><button class="btn" id="om">−0,5 s</button><b id="off">0,0 s</b><button class="btn" id="op">+0,5 s</button></div>
  <div class="box" style="margin-top:16px">
   <h2>Taglia il pezzo</h2>
@@ -291,10 +292,10 @@ const fmtS=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String
 const parse=v=>{v=String(v).trim().replace(',','.');if(!v)return null;let t;if(v.includes(':')){const[m,s]=v.split(':');t=(+m)*60+(+s)}else t=+v;return isNaN(t)?null:Math.round(t*10)/10};
 
 /* scene e parole chiave */
-let MODE=L.char||'omini',SING='';
+let MODE=L.char||'persone',SING='';
 const FL=200;
 const DEFS='<defs><radialGradient id="ga" cx=".35" cy=".3"><stop offset="0" stop-color="#93b4ff"/><stop offset="1" stop-color="#3a5fd9"/></radialGradient><radialGradient id="gb" cx=".35" cy=".3"><stop offset="0" stop-color="#ffa0a0"/><stop offset="1" stop-color="#e2404d"/></radialGradient>'
- +'<radialGradient id="gr" cx=".35" cy=".3"><stop offset="0" stop-color="#9fe0a8"/><stop offset="1" stop-color="#3f8f4f"/></radialGradient><radialGradient id="gd" cx=".35" cy=".3"><stop offset="0" stop-color="#f3d2a8"/><stop offset="1" stop-color="#c9925a"/></radialGradient><radialGradient id="gm" cx=".35" cy=".3"><stop offset="0" stop-color="#f1c9e6"/><stop offset="1" stop-color="#b86aa8"/></radialGradient><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1736"/><stop offset="1" stop-color="#1b2d68"/></linearGradient>'
+ +'<radialGradient id="gr" cx=".35" cy=".3"><stop offset="0" stop-color="#9fe0a8"/><stop offset="1" stop-color="#3f8f4f"/></radialGradient><radialGradient id="gd" cx=".35" cy=".3"><stop offset="0" stop-color="#f3d2a8"/><stop offset="1" stop-color="#c9925a"/></radialGradient><radialGradient id="gm" cx=".35" cy=".3"><stop offset="0" stop-color="#f1c9e6"/><stop offset="1" stop-color="#b86aa8"/></radialGradient><radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient><filter id="sepia"><feColorMatrix type="matrix" values="0.39 0.77 0.19 0 0 0.35 0.68 0.17 0 0 0.27 0.53 0.13 0 0 0 0 0 1 0"/></filter><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1736"/><stop offset="1" stop-color="#1b2d68"/></linearGradient>'
  +'<linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#bfe6ff"/></linearGradient>'
  +'<linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2a8a"/><stop offset=".55" stop-color="#ff6f61"/><stop offset="1" stop-color="#ffc36b"/></linearGradient>'
  +'<radialGradient id="space" cx=".7" cy=".3" r="1"><stop offset="0" stop-color="#2b1b5e"/><stop offset="1" stop-color="#05061a"/></radialGradient>'
@@ -408,8 +409,9 @@ function ball(x,who,pose,mood,o){
  const sing=SING&&(SING==='ab'||SING===who)&&!o.mute,cls=[(o.travel||'')+' hop',(BCLS[pose]||'bob')+(who==='b'?' d2':'')];
  return `<g transform="translate(${x},${(o.y||FL)-34})"><ellipse cy="36" rx="26" ry="5" fill="#000" opacity=".28"/>${cls.map(k=>`<g class="${k}">`).join('')}<circle r="32" fill="url(#${GRAD[who]})"/>${face(mood,who,sing)}</g></g></g>`;
 }
-const A=(x,pose,mood,o={})=>(MODE==='palline'?ball:omino)(x,'a',pose,mood,o);
-const B=(x,pose,mood,o={})=>(MODE==='palline'?ball:omino)(x,'b',pose,mood,o);
+const RND=()=>MODE==='palline'?ball:MODE==='omini'?omino:persona;
+const A=(x,pose,mood,o={})=>RND()(x,'a',pose,mood,o);
+const B=(x,pose,mood,o={})=>RND()(x,'b',pose,mood,o);
 /* libreria scene: [nome, gruppo, parole chiave (! = parola intera), disegno] */
 const LIB=[
  ['incontro','Amore','hola! conoc vi! encontr incontr met! saw! primera_vez first_time',()=>BG.night()+P.door(272)+A(150,'walk','happy',{travel:'walk'})+B(272,'wave','happy')+P.hearts(3,212,95)],
@@ -470,7 +472,7 @@ const HAT={a:'<path d="M-21-32A21 20 0 0 1 21-32Z" fill="#ffd23f"/><path d="M10-
  d:'<path d="M-9-16q4 4 9 0q5 4 9 0q-2 6-9 5q-7 1-9-5z" fill="#3a2a1a"/><circle cx="-8" cy="-26" r="6" fill="none" stroke="#222" stroke-width="2"/><circle cx="8" cy="-26" r="6" fill="none" stroke="#222" stroke-width="2"/><path d="M-20-34A20 14 0 0 1 20-34" stroke="#ddd" stroke-width="5" fill="none"/>',
  m:'<circle cy="-46" r="9" fill="#c9c2d8"/><path d="M-21-30A21 20 0 0 1 21-30Z" fill="#c9c2d8"/>'};
 const GRAD={a:'ga',b:'gb',r:'gr',d:'gd',m:'gm'};
-const X=(who)=>(x,pose,mood,o={})=>(MODE==='palline'?ball:omino)(x,who,pose,mood,o);
+const X=(who)=>(x,pose,mood,o={})=>RND()(x,who,pose,mood,o);
 const R=X('r'),Dad=X('d'),Mom=X('m');
 /* oggetti extra */
 Object.assign(P,{
@@ -499,32 +501,176 @@ LIB.push(
 );
 /* coreografie su misura: secondi + scene (a|b = si alternano). Niente testo. */
 const CHOREO=[
- {k:'yo voy',a:'zion,lennox',s:'0 coro|salti;10 verso|seduce|lento;25 amore|cotta;50 rivale;72 discoteca|perreo;90 verso|seduce|lento;132 mostra|cotta;162 discoteca|caos;172 verso|seduce|lento;210 salti|coro'},
- {k:'que tu me quieres',a:'ozuna',s:'0 genitori;9 genitori|telefono;20 amore|bacio;31 genitori;42 genitori|abbraccio;54 barrio|mostra;75 genitori;85 amore|bacio;97 genitori;108 ricordi|scuse;119 gelosia;140 genitori;151 amore|lento;172 cotta;178 sogno;183 foto;185 strumentale'},
- {k:'gasolina',a:'daddy,yankee',s:'0 auto;6 dj;10 perreo|discoteca;28 gasolina|auto;49 mostra|foto;69 gasolina|perreo;89 soldi;113 gelosia|rivale;133 perreo|discoteca;152 gasolina|perreo|caos'},
- {k:'obsesion',a:'aventura',s:'0 strumentale;15 coro;22 insonnia;33 cotta|pensieroso;37 rivale;51 cotta|amore;59 sogno|amore;87 scuola;98 messaggi|telefono;120 ignora;127 ignora|sogno;159 pensieroso;170 cotta;174 pensieroso;181 amore;192 verso|regalo;199 lento;206 spiaggia|felicita;215 sogno|amore;248 strumentale'},
- {k:'te bote',a:'',s:'0 strumentale;5 notte|pensieroso;23 porta;42 addio;49 porta|ballo;58 single;66 ignora;79 cuorerotto;89 rabbia|porta;104 porta|discoteca;111 single;122 cuorerotto|lacrime;131 lacrime;144 porta|single;160 gelosia|cuorerotto;170 lacrime;181 addio;193 porta;204 porta|discoteca;211 coro;222 dj;232 coro|salti;249 salti'},
- {k:'dale don dale',a:'',s:'0 coro;10 perreo|salti;29 mostra|cotta;50 perreo|discoteca;70 coro|perreo;110 rivale|gelosia;131 discoteca|perreo;151 caos|perreo;191 dj'},
- {k:'bebe',a:'6ix9ine,anuel',s:'0 seduce;18 seduce|gelosia;37 gelosia|rabbia;55 seduce|gelosia;75 rivale;94 pensieroso;103 sogno|cotta;112 soldi|mala;131 lento;143 perreo|lento;154 gelosia|seduce;171 seduce|perreo;190 seduce;209 notte'},
- {k:'china',a:'anuel',s:'0 strumentale;14 ignora;35 discoteca|perreo;50 cotta|seduce;60 seduce|mostra;78 vertigini;86 seduce;96 vertigini;115 ignora;135 discoteca|perreo;150 soldi|pensieroso;169 addio|seduce;178 vertigini;187 ricordi|scuse;206 mezzanotte;224 scuse;229 ignora|seduce;243 spiaggia|aereo;261 scuse|pensieroso;281 discoteca|perreo;295 dj'},
- {k:'happy birthday',a:'alfa',s:'0 coro;3 compleanno|salti;18 compleanno;26 discoteca|cotta;33 aereo|soldi;40 soldi;42 discoteca;48 mostra|brindisi;55 seduce;58 compleanno|salti;73 compleanno;81 discoteca|cotta;89 soldi|mala;97 foto;105 mala;113 compleanno|salti|discoteca;129 compleanno'},
- {k:'conejita',a:'',s:'0 coro;8 cotta|mostra;25 coniglio|perreo;42 ricordi;58 cotta|seduce;67 coniglio|perreo;84 cotta|mostra;100 lento|seduce;118 amore;125 coniglio|perreo;142 cotta|mostra;159 dj;171 strumentale'},
- {k:'perra',a:'balvin,tokischa',s:'0 mala;4 barrio;9 barrio|mala;14 coro;17 cagnolini|perreo;34 mala;42 aereo;44 perreo|cagnolini;56 discoteca;58 citta;61 aereo|citta;66 coro;68 cagnolini|perreo;87 barrio;97 perreo;102 citta;107 mala|mostra;117 cagnolini|perreo;137 dj;153 salti'},
- {k:'muevelo',a:'',s:'0 coro;5 ballo|salti;24 perreo|coro;40 seduce|mostra;56 discoteca|soldi;73 ballo|perreo|salti;105 foto|discoteca;122 ballo|caos;138 ballo|perreo;154 coro|salti;171 dj'},
- {k:'4k',a:'alfa',s:'0 coro;4 foto|rabbia;10 foto|mostra;12 foto|perreo;36 soldi;38 brindisi|discoteca;44 aereo;48 auto;52 foto|mostra;60 foto|perreo;68 regalo;73 seduce;81 soldi|brindisi;90 caos;99 foto|perreo;120 soldi|rivale;132 mala;142 soldi|auto;148 sogno;155 foto|perreo;181 dj;194 salti'},
- {k:'delincuente',a:'tokischa',s:'0 coro;4 mala|mostra;19 barrio;34 caos;44 perreo|mala;63 barrio|mostra;85 dj;105 mala|perreo;133 caos;150 mostra|mala;178 perreo|mala;198 felicita;219 salti'},
- {k:'x o x o',a:'',s:'0 strumentale;8 ballo|discoteca;20 discoteca|brindisi;31 soldi|regalo;38 brindisi;45 perreo;53 soldi;60 caos|discoteca;66 lento;68 mostra;75 amore;82 soldi;97 coro;106 seduce|cotta;113 lento;115 perreo|lento;125 seduce;135 soldi|regalo;144 brindisi|discoteca;151 regalo;154 appuntamento;160 lento|bacio;166 soldi|regalo;181 caos;189 perreo|discoteca;203 coro;205 dj'},
- {k:'ay vamos',a:'balvin',s:'0 strumentale;10 litigio|pace;22 coro;28 litigio|pace|amore;34 coro;39 lacrime;45 coro;50 litigio|pace;56 coro;61 lacrime;66 telefono;70 citta;76 scuse|barrio;82 amore|cotta;88 coro;94 litigio|pace;100 coro;105 lacrime;110 pace|abbraccio;121 amore;130 pace|lento;144 coro;149 litigio|pace;155 coro;161 lacrime;165 coro;168 pace|amore;185 dj;188 discoteca;193 salti;198 strumentale'},
- {k:'me jalo',a:'fuerza,frontera',s:'0 strumentale;24 cotta;28 gelosia;40 pensieroso;44 gelosia|pensieroso;47 telefono;58 insonnia;64 telefono|mezzanotte;68 abbraccio;85 verso;89 verso|abbraccio;95 insonnia|felicita;110 coro;121 telefono|gelosia;132 insonnia;142 abbraccio|amore;157 verso;163 verso|abbraccio;172 insonnia|amore'},
- {k:'mala',a:'6ix9ine,anuel',s:'0 coro;9 mostra|mala;19 mala|perreo;38 coro;41 seduce;48 mala|perreo;57 mostra|seduce;67 coro|discoteca;76 soldi|mala;96 mala|perreo;115 coro;122 seduce|mostra;133 mala|perreo;154 caos;170 mala|perreo;181 mala;191 salti'},
- {k:'fuera del planeta',a:'',s:'0 coro;11 spazio|perreo;31 seduce|spazio;42 perreo|discoteca;62 spazio|perreo;83 coro|spazio;101 spazio;122 seduce|discoteca;153 spazio|caos;184 spazio|salti;199 dj'},
- {k:'safaera',a:'',s:'0 caos;11 perreo|barrio;34 mostra|perreo;58 caos;67 perreo|caos;92 mala|barrio;103 perreo|discoteca;133 caos|perreo;151 dj;157 perreo|fuoco;192 caos;200 perreo|caos|fuoco;240 lento|seduce;252 caos|salti;286 dj'}
+ {k:'que tu me quieres',a:'ozuna',s:'1 genitori_no;3.2 lacrime_lui;5.7 tatuaggio;8 mala;9.7 lei_difende;14.4 mamma_ascolta;17.3 panchina;20.2 primo_lui;25.5 parla_genitori;27.8 fuoco;30.5 pensieroso;31.8 lei_difende;36.5 mamma_ascolta;39 panchina;41.6 abbraccio_stretto;43 mano;45.5 parla_genitori;48.9 genitori_no;51.7 primo_lui;54.3 sguardo;57.1 bacio_cine;59.8 mala;62.5 abbraccio_stretto;65.1 primo_lei;68 bacio;70.8 mala;73.4 abbraccio_stretto;75.1 lei_difende;79.9 mamma_ascolta;82.7 panchina;85.5 primo_lui;91.1 parla_genitori;93.4 fuoco;95.8 pensieroso;97.3 lei_difende;101.8 mamma_ascolta;104.5 panchina;107.2 abbraccio_stretto;108.6 ballo_coppia;110 felicita;111.1 rabbia_lui;114.3 litigio;117 primo_lui;119.7 amiche;124.9 parla_genitori;127.3 rabbia_lui;130.2 amiche;135.7 parla_genitori;138.2 lei_difende;145.6 mamma_ascolta;148.2 panchina;151.1 primo_lui;156.5 parla_genitori;159 fuoco;161.4 pensieroso;162.7 lei_difende;167.3 mamma_ascolta;169.9 panchina;172.6 abbraccio_stretto;174.2 bacio_cine;176.2 sguardo;178.2 lacrime_lei;183.6 sguardo'},
+ {k:'yo voy',a:'zion,lennox',s:'0.1 dj;1.4 coro;2.8 salti;5.3 caos;6.6 coro;7.9 salti;9 coro;11 seduce;13 verso;15.9 messaggi;18.6 verso;20.4 cotta;23.9 verso;25.7 abbraccio;29.1 verso;31.2 seduce;32.9 verso;36.6 messaggi;38.3 verso;40.4 cotta;44.2 verso;46.1 abbraccio;48.6 verso;50.3 gelosia;52 caos;53.1 mala;54.1 rabbia;55.2 felicita;56.6 primo_lei;57.6 regalo;59.2 salti;60.9 gelosia;62.1 caos;63.3 mala;65.1 felicita;66.7 primo_lei;67.9 regalo;69.3 salti;70.9 dj;72.1 verso;73.8 ballo;75.6 abbraccio;77.8 notte;79.2 discoteca;81 coro;83.2 discoteca;85.1 caos;87.2 notte;89.2 discoteca;90.5 seduce;94.2 verso;97.3 messaggi;98.5 verso;101.3 cotta;104.7 verso;106.9 abbraccio;109.2 verso;112 seduce;113.9 verso;117.4 messaggi;118.7 verso;121.4 cotta;124.3 verso;127.1 abbraccio;129.4 verso;132.5 primo_lei;134.2 amore;138.1 bacio;139.1 sguardo;141.7 primo_lei;144.6 amore;147.7 bacio;149.8 sguardo;151 mostra;155.1 caos;158.6 ballo;162.9 coro;164.1 discoteca;165.3 caos;166.6 notte;170.2 discoteca;172.7 seduce;175.1 verso;177.5 messaggi;180.2 verso;181.8 cotta;185.7 verso;187.2 abbraccio;190.6 verso;192.8 seduce;194.5 verso;198.4 messaggi;199.5 verso;202.2 cotta;205.1 verso;207.6 abbraccio;210.2 verso;212.3 salti;213.4 strumentale'},
+ {k:'gasolina',a:'daddy,yankee',s:'6.8 dj;10.8 ballo;15.7 discoteca;18.1 caos;20.5 primo_lei;23.1 lento;25.6 notte;28 mostra;29.9 gasolina;32.7 coro;34.9 gasolina;37.8 coro;39.9 gasolina;42.9 coro;45 gasolina;47.8 coro;49.6 auto;53.1 discoteca;55.6 mostra;58.1 sguardo;60.7 seduce;62.9 auto;65.6 salti;68 perreo;69.9 gasolina;72.8 coro;74.9 gasolina;77.9 coro;79.8 gasolina;82.7 coro;84.8 gasolina;87.8 coro;89.2 mala;93.3 ballo;95.9 cotta;98.2 ballo;100.7 citta;102.9 salti;105.6 mala;108.1 auto;111.6 strumentale;113.6 primo_lui;115.8 primo_lei;118.5 vertigini;120.8 mala;123.3 primo_lui;126 litigio;128.6 vertigini;130.9 mala;133.1 ballo;138.1 discoteca;140.6 caos;143.2 primo_lei;145.7 lento;148.1 notte;150.5 mostra;152.3 gasolina;155.2 coro;157.5 gasolina;160.3 coro;162.4 gasolina;165.4 coro;167.4 gasolina;170.3 coro;173.5 strumentale'},
+ {k:'obsesion',a:'aventura',s:'2.9 dj;5.6 coro;8 strumentale;15.7 telefono;22.8 insonnia;26.7 pensieroso;30.2 lacrime_lui;33.9 rabbia_lui;37.5 incontro;41.3 rivale;44.6 primo_lei;48.4 seduce;52 panchina;53.6 mala;55.6 gelosia;59.2 cuorerotto;65.8 primo_lei;69.1 pensieroso;72.6 sogno;76.3 ricordi;79.9 caos;82.9 cotta;87.5 auto;91.5 corsa;94.8 scuola;98.7 telefono;102.4 scrive;104 amiche;105.7 mostra;107.6 pensieroso;109.4 sguardo;113.1 mano;116.5 ignora;120.1 telefono;124 primo_lui;127.4 lei_difende;129.1 lacrime_lei;131.1 litigio;137.5 gelosia;141 vertigini;148 ricordi;151.7 salti;154.8 cotta;159.7 lacrime_lui;161 coro;163.2 parla_genitori;166.9 single;170.4 verso;174 addio;177.5 mala;181.4 primo_lui;184.9 seduce;188.4 bacio;192 scuse;195.6 mostra;199 appuntamento;202.9 sogno;206.3 verso;208.1 caos;210 abbraccio_stretto;214.9 coro;219.9 gelosia;223.1 rabbia_lui;227.2 lacrime_lei;230 litigio;234.1 finestra;237.3 rabbia;241.6 abbraccio;244.7 addio;248.6 dj'},
+ {k:'te bote',a:'',s:'5.1 coro;8.3 primo_lui;13.6 insonnia;18.3 ricordi;23.1 pensieroso;28 addio;32.6 porta;42.6 addio_cine;47.6 addio;51.2 discoteca;53.9 telefono;56.2 felicita;58.8 caos;61.9 cotta;63.8 pensieroso;66 ignora;70.2 rabbia;71.9 scuse;74.8 mala;76.9 gelosia;79.7 addio;81.7 pace;84 rivale;86.5 primo_lui;89.7 addio;94.6 porta;101.8 lei_difende;104.5 addio_cine;106.8 coro;111.8 addio;114.8 felicita;117.2 lacrime_lui;118.6 cuorerotto;124.7 pensieroso;127.1 felicita;128.5 abbraccio_stretto;131.8 lacrime_lui;136.9 pace;144.1 porta;149.1 rabbia;153.8 brindisi;160.9 lacrime_lei;163.7 rabbia_lui;166 auto;168.4 ricordi;170.9 messaggi;173.7 single;176 addio;181.4 lacrime_lei;186.5 pace;193.9 porta;198.7 rabbia;204.1 addio;208.8 addio_cine;211.1 dj;212.6 coro;215.2 amiche;216.3 telefono;218.1 coro;219.5 dj;222.1 primo_lui;224.8 barrio;228.2 mala;230.3 sguardo;232.4 primo_lui;235.3 salti;237.4 coro;240.7 dj;243.2 mostra;245.1 coro;246.2 mala;249.6 single'},
+ {k:'dale don dale',a:'',s:'2.7 dj;5.2 coro;7.4 mala;9.9 salti;11.8 ballo;14 perreo;16.4 discoteca;17.9 caos;21.7 ballo;24.1 perreo;26.6 discoteca;28.1 salti;29.2 verso;32.6 mostra;34.5 foto;37.1 seduce;39.3 gelosia;40.9 rivale;43.4 mala;45.8 caos;48.3 salti;50.4 ballo;52 perreo;54.4 discoteca;56.9 salti;58.3 caos;62.1 ballo;64.5 perreo;67 discoteca;68.3 caos;70.8 telefono;73.2 messaggi;75.7 rivale;78.4 coro;80.8 rivale;83.4 coro;85.8 ballo;88.4 salti;90.9 telefono;93.4 messaggi;95.9 rivale;98.5 coro;101.2 gelosia;103.6 coro;106 ballo;108.5 salti;110.5 gelosia;113.5 litigio;116.2 sguardo;118.4 perreo;121.2 messaggi;124.5 caos;126.4 auto;128.8 mala;131 salti;132.9 ballo;135.2 perreo;137.6 discoteca;139 caos;142.9 ballo;145.3 perreo;147.8 discoteca;149.1 coro;151.6 telefono;154.1 messaggi;156.6 rivale;159.2 coro;161.6 gelosia;164.2 coro;166.8 ballo;169.1 salti;171.7 telefono;174.6 messaggi;176.8 rivale;179.4 coro;181.8 gelosia;184.5 coro;186.9 ballo;189.4 salti;191.7 dj;195.6 coro;198.6 mala;200.9 brindisi;202.6 dj'},
+ {k:'bebe',a:'6ix9ine,anuel',s:'2.5 seduce;6.6 sguardo;11 gelosia;16 primo_lui;18.4 primo_lei;21.1 ballo_coppia;25.5 finestra;30.2 rivale;34 seduce;37.3 primo_lei;39.6 lacrime_lui;44 mostra;49.4 notte;53.4 mala;55.8 primo_lei;58.8 lacrime_lei;62.9 perreo;68.1 notte;72.3 mala;75.1 rabbia_lui;77.2 mala;79.5 rabbia_lui;81.8 rivale;84 rabbia_lui;86.5 verso;88.8 rabbia_lui;91.3 rivale;93.9 pensieroso;96.1 gelosia;98.7 pensieroso;100.9 addio_cine;103.3 primo_lui;105.7 caos;108.1 gelosia;110.2 insonnia;112.6 mostra;114.8 seduce;119.4 rivale;124.2 auto;129 vertigini;131.9 ricordo;134.1 ballo_coppia;136.3 abbraccio_stretto;138.7 tatuaggio;141 coro;143.7 bacio;147.9 perreo;152.6 primo_lei;154.8 lacrime_lui;159.3 mostra;164.3 notte;168.7 mala;171.4 primo_lei;174.1 lacrime_lei;178.4 ballo;182.9 notte;187.4 brindisi;190.5 abbraccio;192.8 seduce;197.6 finestra;202 rivale;206.1 cotta'},
+ {k:'china',a:'anuel',s:'5.4 telefono;10 perreo;12.8 dj;14.6 ignora;18.9 ballo_coppia;22.9 primo_lui;28.3 discoteca;35.1 perreo;39.8 discoteca;44.2 ballo;48.8 perreo;50.9 sguardo;52.7 pensieroso;55.5 ballo_coppia;57.2 dj;59.9 fuoco;61.5 mala;64.2 mostra;66.6 seduce;68.6 fuoco;70.7 mala;73.5 mostra;75.7 seduce;78.5 vertigini;86.9 ballo_coppia;91.7 sguardo;96.9 mano;101.4 porta;106.7 vertigini;110.4 litigio;115.1 ignora;119.6 ricordi;123.6 lacrime_lui;128.7 discoteca;135.8 perreo;140.2 ballo;144.7 discoteca;149.3 perreo;150.4 rabbia_lui;158 soldi;164.6 regalo;166.9 addio;169.7 addio_cine;173.9 sguardo;178.9 brindisi;181.2 vertigini;183.3 caos;185.5 rabbia;187.4 primo_lui;189.9 brindisi;194.6 telefono;201.8 felicita;206.4 mezzanotte;208.7 ballo;210.8 pensieroso;213.2 mezzanotte;215.5 felicita;217.7 scuse;220.2 mattina;222.3 coro;224.7 discoteca;229.4 messaggi;233.8 cuorerotto;237.7 sguardo;239.9 gelosia;243 citta;246.8 abbraccio;251.9 citta;256.7 bacio;261.5 ignora;265.8 ricordo;269.8 lacrime;275.1 discoteca;281.9 perreo;286.5 ballo;291.1 discoteca;295.8 perreo'},
+ {k:'happy birthday',a:'alfa',s:'1.2 ballo;3.2 salti;7.1 discoteca;9.3 coro;11.1 ballo;13.2 salti;14.8 perreo;16.9 coro;18.5 compleanno;20.7 sguardo;22.6 compleanno;24.4 verso;26.6 discoteca;31.6 seduce;33.9 telefono;36.7 aereo;38.9 brindisi;40.1 soldi;42.5 discoteca;44.5 mostra;46.7 regalo;48.3 brindisi;50.1 primo_lui;51.5 bacio;53.4 ballo_coppia;55.7 sguardo;58.5 salti;60.2 ballo;62.4 caos;64.3 coro;66.3 perreo;67.9 salti;70.1 ballo;72.1 coro;73.7 compleanno;75.8 verso;77.6 compleanno;79.7 regalo;81.7 discoteca;86.4 seduce;89.7 soldi;93.6 auto;95.4 aereo;97.5 telefono;99.4 sguardo;101.4 barrio;103.7 felicita;105.4 mala;109.3 soldi;111.2 amore;113.5 salti;115.2 ballo;117 perreo;119 coro;121.1 salti;123.2 ballo;124.9 caos;126.8 compleanno'},
+ {k:'conejita',a:'',s:'2.9 dj;8.5 coniglio;10.5 mostra;12.7 ignora;15 seduce;16.6 coniglio;18.8 mostra;21 ignora;23.3 seduce;25.2 perreo;29.5 ballo;34.1 perreo;38.3 ballo_coppia;41.8 sguardo;43.9 mala;46.1 coniglio;47.9 caos;50.1 seduce;52.2 mala;54.2 coniglio;56.4 caos;58.5 mostra;60.5 soldi;62.7 ballo_coppia;64.2 lento;66.7 perreo;70.9 ballo;75.1 perreo;79.3 discoteca;83.6 coniglio;85.7 mostra;87.8 ignora;90 seduce;91.7 coniglio;93.8 mostra;96 ignora;98.3 seduce;100.1 vertigini;102.3 ballo;104.3 caos;106.3 mezzanotte;108.5 coniglio;110.5 lento;112.7 mala;114.7 corsa;116.8 mostra;118.9 soldi;121 ballo_coppia;122.4 sguardo;127.5 perreo;131.6 ballo;136 perreo;140 ballo_coppia;141.9 coniglio;144 mostra;146.2 ignora;148.5 seduce;150.2 coniglio;152.3 mostra;154.7 ignora;156.9 seduce;158.5 dj;164.5 foto;168.1 strumentale'},
+ {k:'perra',a:'balvin,tokischa',s:'0.3 cagnolini;2.6 mala;4.7 cagnolini;6.9 barrio;9.3 cagnolini;11.8 auto;14.9 primo_lei;17.3 seduce;19.7 sguardo;22.2 amore;24.9 mostra;27.2 perreo;29.7 amiche;32.1 cotta;34.6 cagnolini;36.6 mala;39.3 rabbia_lui;42.1 aereo;44.4 primo_lui;46.5 seduce;49 cagnolini;51.4 coro;53.9 felicita;56.4 vertigini;58.8 aereo;61.2 citta;63.9 coro;68.8 primo_lei;71.4 ballo_coppia;73.8 sguardo;75.9 amore;78.6 mostra;80.9 perreo;83.6 amiche;85.7 cotta;87.9 cagnolini;89.9 barrio;92.6 cagnolini;94.9 auto;97.6 gelosia;99.9 salti;102.7 aereo;104.8 fuoco;107 cagnolini;109.4 rabbia_lui;112 mala;114.6 cagnolini;117.8 primo_lei;120.1 seduce;122.6 sguardo;125 amore;127.6 mostra;129.9 ballo_coppia;132.3 amiche;134.6 cotta;137.3 dj;141.1 primo_lui;146.5 citta;149.5 coro;155.4 strumentale'},
+ {k:'muevelo',a:'',s:'0.8 dj;5.4 coro;8.6 ballo;11.7 mostra;16.5 ballo;20.2 primo_lui;24.1 ballo;25.8 perreo;30 salti;35 perreo;40.7 seduce;44.1 felicita;48.7 mala;50.4 sguardo;52.3 discoteca;54.5 fuoco;57.2 mostra;60.7 foto;64.7 primo_lei;68.8 foto;72.8 ballo_coppia;76.8 primo_lui;80.8 ballo;84.9 seduce;88.6 perreo;93.2 ballo;99.1 ballo_coppia;101.5 coro;105.3 auto;107.7 foto;109.3 salti;111.3 mala;113.4 sguardo;115.1 ballo;117.1 primo_lei;119.5 ballo;121.8 perreo;124.3 caos;125.5 primo_lui;128 ballo_coppia;129.8 perreo;132.9 caos;134.1 sguardo;136.3 ballo_coppia;138.1 ballo;142.3 primo_lui;146.3 ballo;150 primo_lei;154.1 perreo;156.5 salti;164.6 discoteca;167.5 ballo;170.7 coro;174.5 dj;182.8 barrio;184.2 fuoco;186.9 single;188.9 citta;191.2 notte'},
+ {k:'4k',a:'alfa',s:'0.5 coro;2.2 rabbia_lui;4.1 foto;5.7 primo_lei;7.7 mala;9.9 foto;19.9 seduce;23.5 ballo_coppia;27.6 perreo;31.6 salti;35.7 soldi;37.9 brindisi;39.7 rivale;41.7 caos;43.6 mostra;45.8 aereo;48 auto;49.8 vertigini;51.9 foto;55.4 primo_lei;57.9 foto;59.8 coro;63.7 foto;67.9 primo_lui;70 regalo;71.5 primo_lui;73.5 ballo_coppia;76.7 foto;79.5 gelosia;81 caos;84.4 soldi;86 foto;87.8 brindisi;89.7 verso;91.5 vertigini;93.5 mostra;96.3 citta;97.5 felicita;99.2 coro;103.4 foto;107.9 seduce;111.6 ballo_coppia;115.9 foto;123.6 soldi;127 mala;129.2 foto;131.8 caos;133.3 rivale;135.8 mostra;137.5 brindisi;139.6 telefono;141.3 citta;143.4 vertigini;145.2 auto;147.9 sogno;149.4 regalo;153.4 verso;155.4 foto;163.9 seduce;167.8 ballo_coppia;171.4 foto;181 primo_lui;183.5 primo_lei;185.6 mala;188.9 coro;191.6 discoteca;193.9 dj;195.7 salti;198.2 strumentale'},
+ {k:'delincuente',a:'tokischa',s:'0.4 dj;2.5 sguardo;4.4 seduce;7.5 mostra;9.8 seduce;12.2 cotta;15 fuoco;16.9 gelosia;19.9 mala;21.7 perreo;24.4 salti;26.8 caos;29.5 salti;31.6 mostra;34.3 fuoco;36.4 mostra;39.1 perreo;41.6 ballo;44.2 mala;46.1 primo_lei;49.1 mala;51.1 notte;53.9 barrio;56 primo_lei;58.7 coro;61.2 notte;63.3 cotta;65.6 rivale;68.1 amore;70.5 auto;73.4 fuoco;75 rabbia_lui;78.1 discoteca;80.5 gelosia;83 perreo;85.1 mostra;87.1 seduce;90.2 auto;92.7 sguardo;95.6 seduce;97.9 mostra;100.6 mala;105.7 mostra;107.5 perreo;110.3 ballo_coppia;112.6 fuoco;115.1 mala;117.3 primo_lui;120 coro;122.2 notte;125 barrio;127 primo_lui;129.8 mala;131.9 notte;133.8 seduce;135 perreo;137 salti;139.2 caos;140.6 vertigini;142.4 mala;144.2 sguardo;146.2 fuoco;148.5 mala;150.8 mostra;152.1 vertigini;153.9 discoteca;156.7 citta;158.9 discoteca;161.3 citta;163.4 discoteca;165.9 dj;168.8 mala;170.9 seduce;173.9 sguardo;175.3 seduce;176.6 soldi;178.8 coro;180.9 primo_lei;183.7 mala;185.7 notte;188.3 barrio;190.6 primo_lei;193.3 mala;195.5 notte;198.7 amore;201.4 coro;207 telefono;208.9 coro;214.3 foto;219.7 sguardo;223 strumentale'},
+ {k:'x o x o',a:'',s:'8.3 primo_lui;9.9 salti;12.1 discoteca;16.7 perreo;20.4 mostra;23.6 ballo;27.5 soldi;32.4 regalo;35 perreo;36.1 dj;38.6 brindisi;40.6 mala;42.3 soldi;43.9 cotta;45.3 verso;47.6 ballo_coppia;49.3 felicita;51 soldi;53.4 brindisi;55.3 soldi;57.2 fuoco;59.1 auto;60.9 perreo;62.6 amore;64.2 abbraccio_stretto;66 notte;68.4 primo_lui;69.7 sguardo;71.7 caos;73.7 soldi;75.7 single;79.2 seduce;83 brindisi;86.7 discoteca;89.8 soldi;91.8 mostra;93.5 perreo;95.4 soldi;97.7 coro;99.8 salti;102 coro;103.9 felicita;106.1 sguardo;108.9 lento;110.8 mala;113.6 abbraccio_stretto;115.8 ballo_coppia;118 brindisi;120.6 discoteca;122.9 bacio;125.7 mostra;128.2 primo_lei;130.5 notte;132.1 citta;135.4 perreo;137.3 ballo;140.2 ballo_coppia;142 discoteca;144.9 regalo;146.8 brindisi;149 lento;151.3 sguardo;154 auto;156.5 cotta;159.2 verso;160.9 bacio_cine;167 soldi;168.4 appuntamento;170.1 regalo;172.1 soldi;173.7 foto;175.6 sguardo;177.6 verso;179.5 fuoco;181.3 caos;183.5 salti;185.6 coro;187.8 abbraccio_stretto;189.1 coro;192.1 soldi;195.8 amore;197.6 coro;199.6 perreo;203.6 dj;208.7 primo_lui;211 dj;214.2 brindisi;218.4 coro;221.5 mala;223.7 primo_lui;225.8 dj;228 strumentale'},
+ {k:'ay vamos',a:'balvin',s:'0 strumentale;10.5 telefono;12.8 litigio;18.8 bussa;20.4 pace;23 coro;28.2 pace;30.9 amore;33 coro;39.1 lacrime_lui;41.6 primo_lui;45.1 coro;50.3 pace;52.4 amore;55 coro;61.9 lacrime_lei;63.7 primo_lei;66.4 telefono;67.5 sogno;68.7 messaggi;71 citta;72.2 pensieroso;73.9 sogno;75 gelosia;76.8 scuse;78.1 notte;79.9 finestra;81.1 amiche;82.7 incontro;84 cotta;85.4 abbraccio;86.6 bacio;88.1 coro;94.4 litigio;96 pace;97 amore;99.2 coro;105.4 lacrime_lui;108 primo_lei;110.7 panchina;113.6 litigio;116.2 gelosia;118.5 lacrime_lei;121.4 primo_lui;124 ignora;127.6 sguardo;130.5 panchina;132.8 primo_lei;135.3 ignora;138.7 sguardo;141.2 panchina;143.6 coro;149.6 litigio;151 pace;152 amore;154.7 coro;161.2 lacrime_lui;163.2 primo_lei;165.6 primo_lui;168.5 dj;170.8 ignora;173.9 dj;176.6 primo_lei;179.6 dj;182.3 ignora;185.4 dj;188.4 caos;193.5 salti;197.8 coro'},
+ {k:'me jalo',a:'fuerza,frontera',s:'11.1 dj;23.8 primo_lui;27.9 gelosia;32.5 telefono;35.8 ignora;40 rivale;44.8 rabbia_lui;47.4 telefono;50.5 scrive;53.5 sguardo;58.3 insonnia;64.3 mezzanotte;67.1 corsa;68.5 primo_lui;72.7 insonnia;78.4 mezzanotte;80.8 verso;82.1 seduce;85 verso;89 porta;91.9 corsa;95.3 insonnia;97.6 verso;100.7 bussa;103.9 corsa;106.8 insonnia;110.6 dj;116.2 coro;121.2 telefono;124.2 scrive;127.1 primo_lei;132.7 insonnia;138.3 mezzanotte;140.7 verso;142.4 lento;145.4 insonnia;150.1 mezzanotte;152.9 corsa;154.3 bacio_cine;157.5 verso;160.6 porta;163.3 corsa;166.6 insonnia;169.6 verso;172.6 bussa;175.5 corsa;178.4 insonnia'},
+ {k:'safaera',a:'',s:'2.2 coro;6.9 salti;9.8 coro;11 mostra;15.1 auto;20.1 perreo;23 mostra;25.2 sguardo;26.6 auto;31.8 perreo;34.8 rabbia_lui;37.4 sguardo;40.5 seduce;43.1 primo_lui;45.9 ballo;48.2 seduce;52.3 sguardo;58.8 dj;60.4 rabbia_lui;63.7 mala;65.2 coniglio;66.3 coro;67.7 brindisi;70.3 fuoco;72.5 felicita;77.8 brindisi;80.1 fuoco;82.7 coro;85 felicita;87.6 mala;88.6 primo_lui;92.4 perreo;94.1 seduce;95.9 ballo_coppia;97.9 mostra;99.3 sguardo;101.8 mala;103.3 ballo_coppia;105.7 perreo;108.4 sguardo;110.7 seduce;113.4 rivale;115.6 gelosia;120.8 mostra;125.8 foto;128.3 primo_lei;130.7 ballo_coppia;132.8 brindisi;135.3 fuoco;137.7 felicita;139.7 salti;142.5 brindisi;145.2 fuoco;147.5 felicita;151 dj;157.3 primo_lei;159.2 mala;161.1 perreo;163.5 sguardo;165.6 perreo;168.3 fuoco;170.9 perreo;173.4 discoteca;176.9 caos;178.9 ballo;181.4 mostra;186.5 coro;191.8 single;194.8 salti;196.8 dj;199.2 coro;200.8 seduce;204.4 mala;206 notte;208.6 auto;211.7 rabbia_lui;214.1 single;216.7 gelosia;219.4 amiche;221 seduce;224 sguardo;226.1 ballo_coppia;229.3 perreo;230.9 seduce;234.1 sguardo;236.6 primo_lei;239.3 fuoco;242.2 dj;252.2 perreo;253.8 sguardo;256.7 foto;259.7 mala;262.6 ballo;265 amiche;267.5 mostra;268.9 rivale;272.1 mala;275.5 caos;278.1 perreo;280.8 ballo;283.6 coro'},
+ {k:'fuera del planeta',a:'',s:'1.6 coro;2.6 primo_lui;6 dj;9.1 primo_lui;10.1 salti;11.6 sguardo;13.4 vertigini;15.6 seduce;19.8 spazio;22.5 mostra;24.9 spazio;27.9 ballo_coppia;29.9 spazio;31.8 single;34.7 mano;37.4 mostra;40.2 seduce;42.5 sguardo;45 single;47.6 vertigini;50.1 discoteca;52.7 sguardo;55.1 single;58 vertigini;60.4 discoteca;62.1 spazio;65.5 salti;67.1 spazio;70.6 ballo;71.9 spazio;75.4 ballo;77.2 spazio;80.7 ballo;83.5 sguardo;85.7 spazio;87.3 mostra;89.9 perreo;93.6 sguardo;95.6 spazio;97.3 mostra;101.2 coro;102.2 primo_lei;104.3 vertigini;106.6 seduce;110.6 spazio;113.6 ballo_coppia;115.8 spazio;118.6 mostra;121.1 spazio;122.8 sguardo;124.2 ballo_coppia;128.1 mala;130.4 spazio;133.3 aereo;135.9 spazio;138.8 vertigini;141.4 seduce;143.6 aereo;146.1 spazio;148.9 sogno;151.4 seduce;153 spazio;156.2 vertigini;158 spazio;161.3 ballo;163 spazio;166.4 ballo;168 spazio;171.4 ballo;173.2 primo_lei;174.9 vertigini;177.3 seduce;181.2 spazio;184.1 ballo_coppia;186.6 spazio;189.3 mostra;191.6 spazio;194.4 coro;196.5 spazio;198.4 dj;207.6 sogno;209.2 dj'},
+ {k:'mala',a:'6ix9ine,anuel',s:'0 coro;9 mostra|mala;19 mala|perreo;38 coro;41 seduce;48 mala|perreo;57 mostra|seduce;67 coro|discoteca;76 soldi|mala;96 mala|perreo;115 coro;122 seduce|mostra;133 mala|perreo;154 caos;170 mala|perreo;181 mala;191 salti'}
 ].map(c=>({...c,e:c.s.split(';').map(x=>{const[t,l]=x.split(' ');return[+t,l.split('|')]})}));
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function choreoFor(song){const t=' '+norm(song.title)+' ',ar=norm(song.artist+' '+song.title);
  return CHOREO.find(c=>t.includes(' '+c.k+' ')&&(!c.a||c.a.split(',').some(x=>ar.includes(x))))||null}
 function choreoAt(ch,tv){const e=ch.e;let n=-1;for(let k=0;k<e.length;k++){if(e[k][0]<=tv)n=k;else break}if(n<0)return null;
- const[t0,l]=e[n],t1=n+1<e.length?e[n+1][0]:t0+20,per=Math.max(2.5,Math.min(5,(t1-t0)/l.length)),m=Math.floor((tv-t0)/per)%l.length;return{sc:l[m],j:n*10+m}}
+ const[t0,l]=e[n],t1=n+1<e.length?e[n+1][0]:t0+20,per=Math.max(2.5,Math.min(5,(t1-t0)/l.length)),q=Math.floor((tv-t0)/per),m=q%l.length,s0=t0+q*per;return{sc:l[m],j:n*1000+q,t0:s0,t1:Math.min(s0+per,t1)}}
+
+/* PERSONE realistiche (disegnate per fotogramma) */
+let TAU=0;const SHOT={dur:4};
+const SK={a:{skin:'#c68a5a',hair:'#17110d',top:'#2d2f3a',pants:'#2f4f8f',shoe:'#f2f2f2'},
+ b:{skin:'#e3a87e',hair:'#3a2216',top:'#e0435a',pants:'#8fb3e8',shoe:'#ffffff'},
+ d:{skin:'#d9a679',hair:'#c4c4c4',top:'#c9b48a',pants:'#5e4630',shoe:'#3a2a1a'},
+ m:{skin:'#e3b18c',hair:'#6b6670',top:'#8a4fa8',pants:'#4a3a5a',shoe:'#3a2a3a'},
+ r:{skin:'#b97a50',hair:'#17110d',top:'#3f8f4f',pants:'#333340',shoe:'#eeeeee'},
+ f:{skin:'#d69a70',hair:'#5a3a22',top:'#2ab3a6',pants:'#3a3a48',shoe:'#ffffff'},
+ g:{skin:'#f0c09a',hair:'#d9a441',top:'#f5c33b',pants:'#555566',shoe:'#ffffff'}};
+const sn=Math.sin,ab=Math.abs,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shade=(h,k)=>{const n=parseInt(h.slice(1),16),f=c=>Math.round(cl(c*k,0,255));return'#'+[f(n>>16),f(n>>8&255),f(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('')};
+function POSE(n,t,o){const p={sh:[10+2*sn(t*2),-6-2*sn(t*2)],el:[-12,-16],hip:[2,-2],kn:[0,0],head:0,lean:0,by:.6*sn(t*2)};let w,b,k,ph;
+ switch(n){
+ case'walk':case'run':{const f=n==='run'?10:6.5,A=n==='run'?32:22;ph=t*f;p.hip=[-A*sn(ph),A*sn(ph)];p.kn=[8+22*Math.max(0,sn(ph-1)),8+22*Math.max(0,sn(ph+2.14))];p.sh=[(n==='run'?28:18)*sn(ph),-(n==='run'?28:18)*sn(ph)];p.el=n==='run'?[-80,-80]:[-18,-22];p.by=-1.6*ab(Math.cos(ph));p.lean=n==='run'?10:2;break}
+ case'dance':b=sn(t*7);p.by=-4*ab(b);p.sh=[-60+60*b,-60-60*b];p.el=[-50,-50];p.hip=[-10*b,10*b];p.kn=[10+12*ab(b),10+12*ab(b)];p.lean=5*b;p.head=4*b;break;
+ case'up':p.sh=[-165+8*sn(t*8),-170-8*sn(t*8)];p.el=[-12,-12];p.by=-3*ab(sn(t*5));break;
+ case'jump':k=ab(sn(t*5));p.by=-22*k;p.kn=[34*(1-k),34*(1-k)];p.hip=[-16*(1-k),-16*(1-k)];p.sh=[-150,-160];p.el=[-10,-10];break;
+ case'bounce':case'perreo':b=sn(t*9);p.by=7+3*b;p.hip=[-28,-22];p.kn=[38,42];p.lean=14;p.sh=[-50,-62];p.el=[-60,-75];p.head=-6;break;
+ case'hips':w=sn(t*3.5);p.lean=6*w;p.by=ab(w);p.sh=[25,-150+10*w];p.el=[-110,-30];p.hip=[-6*w,6*w];p.head=-5*w;break;
+ case'hug':p.sh=[-72,-66];p.el=[-78,-84];p.lean=5;break;
+ case'sway':w=sn(t*2.2);p.lean=4*w;p.sh=[-70,-66];p.el=[-78,-84];p.head=6;break;
+ case'cry':p.head=18;p.sh=[8,-138];p.el=[-10,-142];p.by=.7*sn(t*15);p.lean=6;break;
+ case'sad':p.head=15;p.sh=[4,-2];p.el=[-6,-6];p.lean=4;p.by=0;break;
+ case'lookarm':k=cl(TAU/1.4,0,1);p.sh=[-30-10*k,-58];p.el=[-112,-86];p.head=22;p.lean=6;p.by=o.tears?.5*sn(t*14):0;break;
+ case'phone':p.sh=[6,-152];p.el=[-10,-150];p.head=-4;break;
+ case'text':p.sh=[-22,-30];p.el=[-98,-92];p.head=14;break;
+ case'point':p.sh=[10,-92];p.el=[-10,0];break;
+ case'finger':p.sh=[-30,-150];p.el=[-100,-40+16*sn(t*16)];p.lean=-3;break;
+ case'cross':p.sh=[-28,-30];p.el=[-118,-112];p.by=.4*sn(t*2);break;
+ case'wave':p.sh=[8,-165];p.el=[-10,-20+26*sn(t*10)];break;
+ case'pose':p.sh=[32,-165];p.el=[-120,-132];p.lean=-5;p.head=-8;p.hip=[-8,5];break;
+ case'kiss':k=(t%1.6)/1.6;p.sh=[8,k<.4?-150:-150+60*(k-.4)/.6];p.el=[-10,k<.4?-150:-150+130*(k-.4)/.6];break;
+ case'knock':p.sh=[8,-82];p.el=[-10,-40+26*sn(t*14)];break;
+ case'holdhand':p.sh=[8,-30];p.el=[-10,-12];break;
+ case'protect':p.sh=[-62,-96];p.el=[-4,0];p.lean=-4;break;
+ case'shrug':p.sh=[-16,-18];p.el=[-100,-96];p.head=8;break;
+ case'think':p.sh=[8,-122];p.el=[-10,-150];p.head=-10;break;
+ case'heart':p.sh=[8,-48];p.el=[-10,-118];p.head=8;break;
+ case'cool':p.lean=-5;p.sh=[-28,-30];p.el=[-118,-112];p.head=3*sn(t*6)-4;break;
+ case'angry':p.sh=[-60-30*sn(t*12),-90-30*sn(t*12+1)];p.el=[-40,-50];p.lean=6;p.head=4*sn(t*12);break;
+ case'sit':p.hip=[-90,-86];p.kn=[92,88];p.by=27;p.sh=[8,-12];p.el=[-55,-50];p.lean=-2;break;
+ case'sitsad':p.hip=[-90,-86];p.kn=[92,88];p.by=27;p.sh=[-20,-30];p.el=[-60,-60];p.head=18;p.lean=10;break;
+ case'mic':p.sh=[8,-142];p.el=[-10,-152];p.by=-2*ab(sn(t*5));break;
+ case'dj':p.sh=[-60,-62];p.el=[-30+16*sn(t*16),-42];p.by=2*ab(sn(t*8));break;
+ case'toast':p.sh=[8,-112+10*sn(t*4)];p.el=[-10,-62];break;
+ case'hold':p.sh=[8,-46];p.el=[-10,-62];break;
+ case'no':p.head=10*sn(t*9);p.sh=[10,-10];p.el=[-10,-12];break;
+ case'float':p.by=-22-8*sn(t*2);p.sh=[-80,-92];p.el=[-20,-20];p.lean=8*sn(t*1.5);p.kn=[22,32];p.hip=[-10,6];break;
+ case'whisper':p.sh=[8,-140];p.el=[-10,-162];p.head=6;p.lean=9;break;
+ case'spin':b=sn(t*7);p.sh=[-90,-90];p.el=[-10,-10];p.by=-3*ab(b);break;
+ case'sing':p.sh=[8+4*sn(t*3),-40-20*sn(t*2.4)];p.el=[-14,-70-20*sn(t*2.4)];p.head=-3+3*sn(t*3);break;
+ }return p}
+const STK=(w,c,len)=>`<path d="M0 0V${len}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const PITEM={phone:'<rect x="-3.5" y="18" width="7" height="12" rx="1.5" fill="#111"/><rect x="-2.4" y="19.5" width="4.8" height="8.5" fill="#4fd1ff"/>',
+ flower:'<g transform="translate(0,22) rotate(170)"><path d="M0 0V-16" stroke="#3fa34d" stroke-width="2.4"/>'+[0,1,2,3,4].map(i=>`<circle cx="${(Math.cos(i*1.256)*4.5).toFixed(1)}" cy="${(-19+Math.sin(i*1.256)*4.5).toFixed(1)}" r="3.4" fill="#ff4f8b"/>`).join('')+'<circle cy="-19" r="2.6" fill="#ffd23f"/></g>',
+ glass:'<g transform="translate(0,20)"><path d="M-5-9h10l-5 7z" fill="#ffd23f" opacity=".9"/><path d="M0-2v7M-3 5h6" stroke="#fff" stroke-width="1.5"/></g>',
+ mic:'<g transform="translate(0,19)"><rect x="-1.8" y="0" width="3.6" height="9" rx="1.5" fill="#333"/><circle cy="-1.5" r="3.6" fill="#bbb"/></g>'};
+const TATTOO='<g transform="translate(0,7)"><path d="M0 3C0 1-3 0-3 2C-3 3.5 0 5 0 6C0 5 3 3.5 3 2C3 0 0 1 0 3Z" fill="none" stroke="#1b1b2a" stroke-width=".9"/><path d="M0 7v5M-1.6 9.5l1.6-1.6 1.6 1.6M-1.2 12.5q1.2-1 2.4 0" stroke="#1b1b2a" stroke-width=".8" fill="none"/></g>';
+function pface(who,mood,c,t,o){const sing=o.sing,e=[];let mouth,brows='',eyes;
+ const blink=((t*0.7)%3)<.06;
+ const eye=(x)=>blink||mood==='cry'||mood==='sleep'?`<path d="M${x-1.8} -1q1.8 1.4 3.6 0" stroke="#1a1a2e" stroke-width=".9" fill="none"/>`:mood==='love'?`<path d="M${x-1.8} 0q1.8-2 3.6 0" stroke="#1a1a2e" stroke-width="1" fill="none"/>`:
+  `<ellipse cx="${x}" cy="-1" rx="1.7" ry="2" fill="#fff"/><circle cx="${x+(mood==='think'?.5:.6)}" cy="${mood==='think'?-2:-.8}" r="1.1" fill="#2a1a10"/>`;
+ eyes=eye(1.5)+eye(7.2);
+ if(mood==='wink')eyes=eye(1.5)+'<path d="M5.4-1q1.8 1.4 3.6 0" stroke="#1a1a2e" stroke-width="1" fill="none"/>';
+ if(mood==='cool')eyes='<path d="M-1-3h5v3a1.5 1.5 0 0 1-1.5 1.5h-2a1.5 1.5 0 0 1-1.5-1.5zM5-3h5v3a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 5 0zM4-2.5h1" fill="#111" stroke="#111" stroke-width=".8"/>';
+ if(mood==='sus')eyes+='<path d="M-.4-1.6h3.8M5.3-1.6h3.8" stroke="'+c.skin+'" stroke-width="2.2"/>';
+ const bc=shade(c.hair,mood==='angry'?.8:1);
+ if(mood==='angry')brows=`<path d="M-.6-4.6l3.6 1.4M9-4.6l-3.4 1.4" stroke="${bc}" stroke-width="1.2" stroke-linecap="round"/>`;
+ else if(mood==='sad'||mood==='cry')brows=`<path d="M-.4-3.4l3.4-1.2M9-3.4l-3.2-1.2" stroke="${bc}" stroke-width="1.1" stroke-linecap="round"/>`;
+ else if(mood!=='cool')brows=`<path d="M-.4-4.4q1.8-1 3.6 0M5.4-4.4q1.8-1 3.6 0" stroke="${bc}" stroke-width="1" fill="none" stroke-linecap="round"/>`;
+ const open=sing?ab(sn(t*13))*.85+.15:0;
+ if(sing)mouth=`<ellipse cx="5" cy="6" rx="2.4" ry="${(2.6*open).toFixed(2)}" fill="#5a1a1a"/>`;
+ else if(mood==='sad'||mood==='cry')mouth='<path d="M3 7q2-1.6 4 0" stroke="#5a1a1a" stroke-width="1" fill="none" stroke-linecap="round"/>';
+ else if(mood==='angry')mouth='<path d="M3 6.6h4.4" stroke="#5a1a1a" stroke-width="1.2" stroke-linecap="round"/>';
+ else if(mood==='wow')mouth='<ellipse cx="5" cy="6.4" rx="1.4" ry="1.8" fill="#5a1a1a"/>';
+ else if(mood==='think'||mood==='sus')mouth='<path d="M3.4 6.6h3" stroke="#5a1a1a" stroke-width="1" stroke-linecap="round"/>';
+ else mouth='<path d="M2.6 5.6q2.4 2.6 4.8 0" stroke="#5a1a1a" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
+ let tears='';if(mood==='cry'||o.tears){for(let i=0;i<2;i++){const q=((t*1.1+i*.5)%1);tears+=`<path d="M${1.5+i*5.7} ${(1+q*9).toFixed(1)}q-1.1 1.6 0 2.2q1.1-.6 0-2.2z" fill="#9fd8ff" opacity="${(1-q).toFixed(2)}"/>`}}
+ const blush=(mood==='love'||mood==='wink')?'<ellipse cx="0" cy="3.4" rx="2.2" ry="1.2" fill="#ff7a8a" opacity=".55"/><ellipse cx="9" cy="3.4" rx="2" ry="1.1" fill="#ff7a8a" opacity=".55"/>':'';
+ return blush+brows+eyes+`<path d="M10.2 1.2q1.6 1.6 0 2.6" stroke="${shade(c.skin,.75)}" stroke-width=".9" fill="none"/>`+mouth+tears}
+function phair(who,c,back){const h=c.hair;
+ if(who==='b'||who==='f'||who==='g'){if(back)return who==='b'?`<path d="M-12-3Q-14-15 0-14.5Q12-14 12-4L12.5 20Q3 24-12.5 19Z" fill="${h}"/>`:`<path d="M-11-4Q-12-14 0-14Q11-14 11-4Q12 4 11 6L-12 6Z" fill="${h}"/><path d="M-12-6Q-22 2-16 16Q-12 10-11 2Z" fill="${h}"/>`;
+  return `<path d="M-11-3Q-11-14 0-13.5Q11-13 11-3Q8-9 2-9.5Q-5-9-11-3Z" fill="${h}"/>`+(who==='b'?'<circle cx="-3.8" cy="4" r="1.3" fill="#ffd23f"/>':'')}
+ if(back)return who==='m'?`<circle cx="-7" cy="-12" r="6" fill="${h}"/>`:'';
+ if(who==='d')return `<path d="M-11-2Q-11-8-8-9M11-2Q11-8 8-9" stroke="${h}" stroke-width="3" fill="none"/><path d="M3 4.4q2.2 1.6 4.6 0q-.6 1.8-2.3 1.6q-1.7.2-2.3-1.6z" fill="${h}"/><circle cx="1.6" cy="-1" r="2.8" fill="none" stroke="#222" stroke-width=".8"/><circle cx="7.4" cy="-1" r="2.8" fill="none" stroke="#222" stroke-width=".8"/>`;
+ if(who==='m')return `<path d="M-11-2Q-12-14 0-13.5Q11-13 11-4Q6-9-1-9Q-8-8-11-2Z" fill="${h}"/>`;
+ if(who==='r')return `<path d="M-11-4Q-11-15 0-14Q11-14 11-5Z" fill="#1f2a1f"/><path d="M-11-6h-8a2 2 0 0 0 0 3h8z" fill="#1f2a1f"/>`;
+ return `<path d="M-11-2Q-12-14 0-13.5Q11-13 11-4Q7-9-1-9.2Q-7-9-11-2Z" fill="${h}"/><path d="M-11-2v4" stroke="${h}" stroke-width="2"/>`}
+function persona(x,who,pose,mood,o={}){
+ const c=SK[who]||SK.a,t=TAU+(o.ph!=null?o.ph:(who==='b'?.3:who==='a'?0:.6)),pn=PMAP[pose]||pose,p=POSE(pn,t,o);
+ const flip=o.flip!=null?o.flip:(who!=='a'),y=o.y||FL,sing=SING&&(SING==='ab'||SING===who)&&!o.mute&&(who==='a'||who==='b'),oo={...o,sing};
+ const sleeveUp=o.sleeve==='up'||(o.sleeve==='roll'&&TAU>1.3),pc=c.pants,pcd=shade(pc,.8),top=c.top,topd=shade(top,.82),skin=c.skin,skind=shade(skin,.88);
+ const leg=(i,hx,col)=>`<g transform="translate(${hx},-56) rotate(${p.hip[i].toFixed(1)})">${STK(10,col,27)}<g transform="translate(0,26) rotate(${p.kn[i].toFixed(1)})">${STK(8.6,col,26)}<path d="M-4 25h10q4 0 4 3.6v1.4h-14z" fill="${i?c.shoe:shade(c.shoe,.85)}"/></g></g>`;
+ const arm=(i,sx,col,sk)=>{const front=i===1,rolled=front&&sleeveUp;
+  const fore=rolled?`${STK(6.2,sk,21)}${TATTOO}<path d="M-4 1h8" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`:`${STK(7,col,17)}${STK(5.8,sk,21).replace('M0 0','M0 16')}`;
+  return `<g transform="translate(${sx},-93) rotate(${p.sh[i].toFixed(1)})">${STK(8,col,22)}<g transform="translate(0,21) rotate(${p.el[i].toFixed(1)})">${fore}<circle cy="22.5" r="3.6" fill="${sk}"/>${front&&o.item?PITEM[o.item]||'':''}</g></g>`};
+ const torso=`<path d="M-11-98Q0-102 11-98L10.5-57Q0-53-10.5-57Z" fill="${top}"/>`+(who==='a'?'<path d="M-6-96Q0-85 6-96" stroke="#ffd23f" stroke-width="1.5" fill="none"/><path d="M-3-90v8M3-90v8" stroke="#ddd" stroke-width=".9"/>':who==='b'?`<path d="M-10.5-60Q0-56 10.5-60" stroke="${shade(top,.7)}" stroke-width="2"/>`:who==='d'?'<path d="M0-98v40" stroke="#9c8a62" stroke-width="1"/><circle cy="-88" r=".9" fill="#7a6a4a"/><circle cy="-80" r=".9" fill="#7a6a4a"/>':'');
+ const skirt=who==='m'?`<path d="M-11-60h22l5 30h-32z" fill="${shade(top,.7)}"/>`:'';
+ const head=`<g transform="translate(0,-112) rotate(${p.head.toFixed(1)})">${phair(who,c,true)}<rect x="-3" y="8" width="6" height="7" fill="${skind}"/><circle r="11" fill="${skin}"/><ellipse cx="-4" cy="1.5" rx="2" ry="2.8" fill="${skind}"/>${pface(who,mood,c,t,oo)}${phair(who,c,false)}</g>`;
+ return `<g transform="translate(${x},${y}) scale(${flip?-1:1},1)"><ellipse cy="1" rx="18" ry="3.5" fill="#000" opacity=".25"/><g class="${o.travel||''} hop"><g transform="translate(0,${p.by.toFixed(2)})">`
+  +leg(0,-4,pcd)+leg(1,4,pc)+`<g transform="rotate(${p.lean.toFixed(1)},0,-56)">`+arm(0,-7,topd,skind)+skirt+torso+head+arm(1,7,top,skin)+'</g></g></g></g>'}
+const PMAP={idle:'stand',bounce:'perreo',float:'float'};
+/* telecamera */
+function CAM(inner,x,y,s0,s1=s0,x1=x,y1=y){const k=SHOT.dur?cl(TAU/SHOT.dur,0,1):0,e=k*k*(3-2*k),s=s0+(s1-s0)*e,cx=x+(x1-x)*e,cy=y+(y1-y)*e;
+ return `<g transform="translate(200 130) scale(${s.toFixed(4)}) translate(${(-cx).toFixed(2)} ${(-cy).toFixed(2)})">${inner}</g>`}
+const VIGN='<rect width="400" height="260" fill="url(#vign)"/>';
+BG.bokeh=(a='#1a1030',b='#3a1850')=>`<rect width="400" height="260" fill="${a}"/><rect width="400" height="260" fill="${b}" opacity=".5"/>`+many(14,i=>`<circle cx="${(i*71)%400}" cy="${(i*47)%220+10}" r="${10+(i%4)*7}" fill="${['#ff4fd8','#4fd1ff','#ffd23f','#ff8a5a'][i%4]}" opacity=".16"/>`);
+const BENCH='<rect x="150" y="168" width="100" height="7" rx="2" fill="#7a4a2a"/><rect x="150" y="150" width="100" height="6" rx="2" fill="#7a4a2a"/><path d="M158 175v25M242 175v25" stroke="#4a2a1a" stroke-width="5"/>';
+const HANDS=()=>{const k=cl(TAU/1.6,0,1),e=k*k*(3-2*k),dx=70*(1-e),f=(x0,dir,y0,col)=>[0,1,2,3].map(i=>`<rect x="${dir>0?x0:x0-34}" y="${y0+i*9}" width="34" height="7" rx="3.5" fill="${col}"/>`).join('');
+ return `<rect width="400" height="260" fill="url(#sunset)"/>`+many(10,i=>`<circle cx="${(i*71)%400}" cy="${(i*47)%220+10}" r="${10+(i%4)*7}" fill="#fff" opacity=".12"/>`)
+  +`<rect x="-30" y="114" width="${170-dx}" height="52" rx="24" fill="#2d2f3a"/><ellipse cx="${160-dx}" cy="140" rx="30" ry="21" fill="#c68a5a"/>`+f(176-dx,1,123,'#c68a5a')
+  +`<rect x="${260+dx}" y="112" width="${170-dx}" height="52" rx="24" fill="#e0435a"/><ellipse cx="${240+dx}" cy="138" rx="28" ry="20" fill="#e3a87e"/>`+f(224+dx,-1,127,'#e3a87e')+(e>.95?P.hearts(4,200,96):'')};
+const PHONEUI=()=>{const n=Math.min(4,Math.floor(TAU/1.1)+1);let s='<rect width="400" height="260" fill="url(#room)"/><rect x="140" y="18" width="120" height="236" rx="16" fill="#111"/><rect x="148" y="34" width="104" height="208" rx="6" fill="#f2f4ff"/><rect x="148" y="34" width="104" height="22" fill="#6b5bff"/><circle cx="162" cy="45" r="7" fill="#e3a87e"/><rect x="174" y="42" width="40" height="6" rx="3" fill="#fff"/>';
+ for(let i=0;i<n;i++){const me=i%2===0,yy=66+i*36;s+=me?`<rect x="196" y="${yy}" width="50" height="26" rx="10" fill="#6b5bff"/><rect x="204" y="${yy+8}" width="30" height="4" rx="2" fill="#fff"/><rect x="204" y="${yy+15}" width="20" height="4" rx="2" fill="#fff"/>`:`<rect x="154" y="${yy}" width="56" height="26" rx="10" fill="#e3e6f5"/><rect x="162" y="${yy+8}" width="34" height="4" rx="2" fill="#99a"/>`+(i===3?'':'')}
+ return s+`<g transform="translate(150,236)"><ellipse rx="26" ry="18" fill="#c68a5a"/></g><g transform="translate(252,236)"><ellipse rx="26" ry="18" fill="#c68a5a"/></g>`+(n>=4?P.hearts(2,226,60):'')};
+const SEPIA=(inner)=>`<g filter="url(#sepia)">${inner}</g><rect width="400" height="260" fill="#ffe6b0" opacity=".12"/>`+VIGN;
+const PA=(x,p,m,o)=>persona(x,'a',p,m,o),PB=(x,p,m,o)=>persona(x,'b',p,m,o),PF=(x,p,m,o)=>persona(x,'f',p,m,o),PG=(x,p,m,o)=>persona(x,'g',p,m,o);
+const DOORN=(x)=>`<rect x="${x-26}" y="${FL-92}" width="52" height="92" fill="#5a3a24"/><rect x="${x-30}" y="${FL-96}" width="60" height="6" fill="#3a2a1a"/><circle cx="${x+16}" cy="${FL-46}" r="3" fill="#ffd23f"/><rect x="${x-80}" y="${FL-120}" width="160" height="120" fill="#2a2457" opacity=".0"/>`;
+LIB.push(
+ ['tatuaggio','Cinema','tatuaje tattoo tatuaggi tatuajes',()=>CAM(BG.room()+PA(200,'lookarm','sad',{sleeve:'roll',tears:TAU>2.2,mute:true}),205,120,1.5,3.2,214,98)+VIGN],
+ ['primo_lui','Cinema','',()=>CAM(BG.bokeh()+PA(200,'sing','happy'),202,98,3.1,3.4)+VIGN],
+ ['primo_lei','Cinema','',()=>CAM(BG.bokeh('#2a0f2a','#5a1a40')+PB(200,'sing','love'),198,98,3.1,3.4)+VIGN],
+ ['lacrime_lui','Cinema','',()=>CAM(BG.rain()+PA(200,'cry','cry'),202,100,2.6,3.1)+VIGN],
+ ['lacrime_lei','Cinema','',()=>CAM(BG.room()+PB(310,'cry','cry',{flip:false}),305,100,2.4,2.9)+VIGN],
+ ['parla_genitori','Cinema','',()=>CAM(BG.room()+PA(130,'shrug','sad')+persona(272,'d','cross','angry')+persona(322,'m','cross','sus'),220,118,1.45,1.6)],
+ ['genitori_no','Cinema','',()=>CAM(BG.room()+persona(322,'m','cross','sus')+persona(268,'d','finger','angry')+PA(150,'sad','sad'),262,96,2.4,2.7)+VIGN],
+ ['lei_difende','Cinema','',()=>CAM(BG.room()+PA(108,'sad','sad')+PB(182,'protect','angry',{flip:false})+persona(280,'d','shrug','sus')+persona(330,'m','think','sus'),215,118,1.4,1.55)],
+ ['mamma_ascolta','Cinema','',()=>CAM(BG.room()+persona(300,'m','heart','love')+PA(220,'hold','happy',{item:'flower'}),262,100,2.2,2.5)+VIGN],
+ ['mano','Cinema','mano! manos hand',()=>HANDS()+VIGN],
+ ['bussa','Cinema','toc toc tocar_la_puerta',()=>CAM(BG.moon()+DOORN(300)+PA(262,'knock','sad'),268,120,1.6,1.9)],
+ ['scrive','Cinema','',()=>PHONEUI()],
+ ['amiche','Cinema','amigas envidios chism',()=>CAM(BG.street()+PA(110,'sad','sad')+PF(250,'whisper','sus',{flip:true})+PG(300,'point','sus',{flip:true})+at(270,64,'<rect x="-26" y="-12" width="52" height="22" rx="11" fill="#fff"/>'+TXT('bla bla',11,'#6b5bff').replace('<text','<text y="4"'),'float'),210,118,1.4,1.55)],
+ ['ricordo','Cinema','recuerdo memories',()=>SEPIA(CAM(BG.day()+PA(180,'walk','happy',{ph:0})+PB(214,'walk','love',{flip:false,ph:.15})+P.hearts(2,197,90),197,120,1.5,1.6))],
+ ['panchina','Cinema','',()=>CAM(BG.moon()+BENCH+PA(186,'sit','love')+PB(214,'sit','love')+P.hearts(2,200,96),200,128,1.7,1.9)],
+ ['finestra','Cinema','ventana window',()=>CAM(BG.room()+RAIN(6).replace(/translate\((\d+)/g,(m,v)=>'translate('+(290+(+v%70)))+PB(300,'sad','sad',{flip:false}),305,100,2,2.3)+VIGN],
+ ['corsa','Cinema','corro corriendo run',()=>CAM(BG.street()+PB(300,'hug','love')+PA(250,'run','happy',{travel:'toward'}),240,120,1.3,1.5,270,120)],
+ ['ballo_coppia','Cinema','',()=>CAM(BG.club()+PA(186,'perreo','love')+PB(212,'hips','love',{flip:false}),200,122,1.8,2)],
+ ['sguardo','Cinema','',()=>CAM(BG.bokeh('#2a0f2a','#5a1a40')+PB(200,'hips','wink',{flip:false}),200,98,3,3.3)+VIGN],
+ ['rabbia_lui','Cinema','',()=>CAM(P.redflash()+BG.night()+PA(200,'angry','angry'),202,98,2.8,3.1)+VIGN],
+ ['bacio_cine','Cinema','',()=>CAM(BG.beach()+PA(191,'hug','love')+PB(209,'hug','love')+P.bigheart(200,74,2),200,108,2,2.6)],
+ ['abbraccio_stretto','Cinema','',()=>CAM(BG.room()+PA(192,'hug','love')+PB(208,'hug','love'),200,104,2.3,2.7)+VIGN],
+ ['addio_cine','Cinema','',()=>CAM(BG.street()+PB(250,'walk','sad',{travel:'away',flip:false})+PA(120,'cry','cry'),170,118,1.5,1.7)]
+);
 
 const SC={},SCG={},SCF={};LIB.forEach(([k,g,,f])=>{SC[k]=k==='cuorerotto'?'Cuore spezzato':k==='felicita'?'Felicità':k==='citta'?'Città':k[0].toUpperCase()+k.slice(1);SCG[k]=g;SCF[k]=f});
 SCF.intro=()=>BG.night()+A(150,'idle','happy',{mute:true})+B(250,'idle','happy',{mute:true})+P.notes(2,200,104);
@@ -540,7 +686,7 @@ function segsFor(r,t0,t1){const d=Math.max(.5,t1-t0);
  const l=autoList(r.text);if(typeof l[0]==='string')return[{t:t0,sc:l[0]}];
  const lst=l.slice(0,d<2.5?2:3);return lst.map((h,k)=>({t:k?t0+d*Math.min(.85,Math.max(.25,h[0]/Math.max(1,r.text.length))):t0,sc:h[1]}))}
 const autoLabel=txt=>{const l=autoList(txt);return(typeof l[0]==='string'?l:l.slice(0,3).map(h=>h[1])).map(k=>SC[k]).join(' → ')};
-function sceneMarkup(sc,who){SING=sc==='intro'||sc==='strumentale'?'':(who||'ab');const m=(SCF[sc]||SCF.ballo)();SING='';return m+'<rect class="beatfx" width="400" height="260" fill="#fff"/>'}
+function sceneMarkup(sc,who,tau=0,dur=4){TAU=tau;SHOT.dur=dur;SING=sc==='intro'||sc==='strumentale'||who==='none'?'':(who||'ab');const m=(SCF[sc]||SCF.ballo)();SING='';return m+'<rect class="beatfx" width="400" height="260" fill="#fff"/>'}
 
 /* stato UI */
 const rowsEl=$('rows');
@@ -664,18 +810,18 @@ $('loopC').onchange=e=>{S.loop=e.target.checked;save()};
 $('rates').onclick=e=>{const b=e.target.closest('button');if(b){setRate(+b.dataset.r);clipUI()}};
 $('fmts').onclick=e=>{const b=e.target.closest('button');if(b){L.fmt=b.dataset.f;save();clipUI()}};
 /* stato e disegno */
-let last=null,force=true,lastK=-1;
+let last=null,force=true,lastK=-1,lastR=0,lastTxt='';
 let TLv=-1,TLc=null;
 function tl(){if(TLv!==ver||!TLc){const T=timed();TLc={T,G:T.map((r,i)=>segsFor(r,r.t,i+1<T.length?T[i+1].t:r.t+5))};TLv=ver}return TLc}
 let CHc=null,CHv=-1;const curCh=()=>{if(CHv!==ver){CHc=S.noCh?null:choreoFor(S);CHv=ver}return CHc};
 function stateAt(tv){const{T,G}=tl();let i=-1;for(let k=0;k<T.length;k++){if(T[k].t<=tv)i=k;else break}
  const ch=curCh(),man=i>=0&&T[i].scene&&T[i].scene!=='auto';
- if(ch&&!man){const c=choreoAt(ch,tv);if(c)return{T,i,j:c.j,sc:c.sc,who:i>=0?(T[i].who||'ab'):'none'}}
- if(i<0)return{T,i,j:0,sc:'intro',who:''};let j=0;G[i].forEach((g,k)=>{if(g.t<=tv)j=k});return{T,i,j,sc:G[i][j].sc,who:T[i].who||'ab'}}
+ if(ch&&!man){const c=choreoAt(ch,tv);if(c)return{T,i,j:c.j,sc:c.sc,who:i>=0?(T[i].who||'ab'):'none',t0:c.t0,t1:c.t1}}
+ if(i<0)return{T,i,j:0,sc:'intro',who:'',t0:0,t1:T.length?T[0].t:5};let j=0;G[i].forEach((g,k)=>{if(g.t<=tv)j=k});const nx=G[i][j+1]?G[i][j+1].t:(i+1<T.length?T[i+1].t:T[i].t+5);return{T,i,j,sc:G[i][j].sc,who:T[i].who||'ab',t0:G[i][j].t,t1:nx}}
 const stKey=st=>[st.i,st.j,st.sc,st.who,MODE,st.i>=0?st.T[st.i].text:st.T.length].join('|');
 const words=s=>s.split(/\s+/).filter(Boolean);
 function kWords(st,tv){if(st.i<0)return 0;const T=st.T,r=T[st.i],n=words(r.text).length,t0=r.t,t1=st.i+1<T.length?T[st.i+1].t:t0+5,d=Math.min(Math.max(.4,t1-t0),Math.max(.8,n*.42));return Math.max(0,Math.min(n,Math.floor((tv-t0)/d*n)+1))}
-function draw(st){const i=st.i,T=st.T;$('stage').innerHTML=DEFS+sceneMarkup(st.sc,st.who);
+function draw(st){const i=st.i,T=st.T;
  const p=$('lyr');if(i>=0)p.innerHTML=words(T[i].text).map(w=>`<span>${esc(w)}</span>`).join(' ');else p.textContent=T.length?'♪':(S.rows.length?'Segna i tempi con «Tap a tempo»':'Incolla il testo nella scheda «Testo»');
  lastK=-1;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
  const n=T.length,w=Math.max(0,Math.min(i-6,n-13));$('dots').innerHTML=many(Math.min(n,13),k=>`<i class="${w+k===i?'on':''}"></i>`)}
@@ -689,8 +835,9 @@ function loop(){requestAnimationFrame(loop);
  const tt=total();let t=now();
  if(S.loop&&on){const{a,b}=clip();if(t>=b){seek(a);t=a}}
  if(!hasA&&C.run&&t>tt){stop();t=now()}
- const st=stateAt(t+S.off),key=stKey(st);
- if(force||key!==last){draw(st);last=key;force=false}
+ const tv=t+S.off,st=stateAt(tv),key=stKey(st),tau=Math.max(0,tv-st.t0),dur=Math.max(.5,st.t1-st.t0),tk=st.i+'|'+(st.i>=0?st.T[st.i].text:st.T.length);
+ if(tk!==lastTxt||force){draw(st);lastTxt=tk}
+ const np=performance.now();if(force||key!==last||(np-lastR>33&&(on||BE.hop>.01))){stg.innerHTML=DEFS+sceneMarkup(st.sc,st.who,tau,dur);stg.style.setProperty('--t',tau.toFixed(3)+'s');last=key;lastR=np;force=false}
  const k=kWords(st,t+S.off);if(k!==lastK&&st.i>=0){lastK=k;[...$('lyr').children].forEach((s,ix)=>s.classList.toggle('on',ix<k))}
  $('fill').style.width=Math.min(100,t/tt*100)+'%';$('cur').textContent=fmtS(t);$('tot').textContent=fmtS(tt);
  const icon=on?'p':'s';if($('play').dataset.ic!==icon){$('play').dataset.ic=icon;$('play').innerHTML=on?PAUSE:PLAY;$('play').setAttribute('aria-label',on?'Pausa':'Play')}}
@@ -736,9 +883,9 @@ async function makeVideo(){
  const finish=()=>{if(!recording)return;recording=false;if(hasA)aud.pause();try{rec.stop()}catch(e){}};recFinish=finish;
  if(hasA){aud.playbackRate=RATE;aud.currentTime=a;await aud.play().catch(()=>{})}const t0=performance.now();rec.start(500);
  const tn=()=>hasA?aud.currentTime:a+(performance.now()-t0)/1000*RATE;
- while(recording){analyse();const t=tn(),st=stateAt(t+S.off),k2=stKey(st);
-  if(k2!==idx){idx=k2;sceneT=t;markup=sceneMarkup(st.sc,st.who)}
-  try{img=await sceneImg(markup,Math.max(0,tn()-sceneT),BE.hop,BE.flash)}catch(e){}
+ while(recording){analyse();const tv=tn()+S.off,st=stateAt(tv),tau=Math.max(0,tv-st.t0);
+  markup=sceneMarkup(st.sc,st.who,tau,Math.max(.5,st.t1-st.t0));
+  try{img=await sceneImg(markup,tau,BE.hop,BE.flash)}catch(e){}
   drawFrame(ctx,img,st.i,st.T,tn()-a,b-a,kWords(st,tn()+S.off),fm);$('recSt').textContent=`Registrazione… ${fmtS(tn()-a)} / ${fmtS(b-a)}`;
   if(tn()>=b||(hasA&&aud.ended))finish();await new Promise(r=>requestAnimationFrame(r))}}
 $('vid').onclick=makeVideo;
