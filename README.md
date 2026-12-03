@@ -25,3 +25,4 @@ Il testo resta salvato solo nel tuo browser: il sito non contiene testi di canzo
 - **Regia riga per riga** per 19 canzoni (Mala a blocchi): per ogni frase un'inquadratura, es. il primo piano del tatuaggio in «Dile Que Tú Me Quieres».
 - Nuove canzoni: **Lola** (Jedis), **X.O.X.O.** (Pedro Calderón), **Impacto** (Daddy Yankee), **Sexy Movimiento** (Wisin & Yandel), **EoO** (Bad Bunny), **Virtual Diva** (Don Omar), **Te Boté Remix**.
 - 20 canzoni **sincronizzate con l'audio**: BPM e fase dei beat, sfasamento corretto in automatico, tagli di scena sulle battute.
+- **Aggiungi una canzone** con un tocco: scegli l'mp3/mp4 dal telefono, il sito trova testo, tempi e regia e **ricorda la musica** sul telefono (resta solo nel tuo browser).

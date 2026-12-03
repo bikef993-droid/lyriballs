@@ -49,6 +49,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 .res{display:block;width:100%;text-align:left;background:rgba(255,255,255,.08);border:0;border-radius:12px;padding:10px 12px;color:#fff;font:16px Nunito;margin-top:8px;cursor:pointer;min-height:44px}
 .res b{display:block;font-weight:800}.res small{color:var(--mut);font-size:13px}
 .tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;margin-left:6px;background:#7dff9a;color:#123}.tag.no{background:rgba(255,255,255,.2);color:#fff}
+.quick{background:linear-gradient(135deg,rgba(255,79,139,.35),rgba(107,91,255,.35))}
+.big2{min-height:56px;justify-content:center;font-size:17px;border-style:solid;background:var(--acc);border-color:transparent}
 .file{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px dashed rgba(255,255,255,.35);border-radius:12px;color:#fff;font-weight:700;margin-bottom:10px;cursor:pointer}
 .file input{display:none}
 .row{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:6px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}
@@ -189,6 +191,12 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 <nav class="tabs"><button id="tEd" class="on">Testo</button><button id="tPl">Player</button></nav>
 <main>
 <section id="vEd">
+ <div class="box quick">
+  <h2>Aggiungi una canzone</h2>
+  <p class="hint">Scegli l'mp3 o l'mp4 dal telefono: trovo da solo testo, tempi e regia, e la musica resta salvata sul telefono.</p>
+  <label class="file big2"><input type="file" id="addF" accept="audio/*,video/mp4,video/*"><span>＋ Scegli la canzone dal telefono</span></label>
+  <p class="hint" id="addMsg" style="margin:8px 0 0"></p>
+ </div>
  <div class="box">
   <h2>Cerca la canzone</h2>
   <p class="hint">Scrivi titolo e artista: testo e tempi arrivano da soli (da lrclib.net).</p>
@@ -279,11 +287,13 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 {
 const $=id=>document.getElementById(id);
 const K='lyriballs.v1';
-const blank=()=>({title:'',artist:'',rows:[],off:0});
+const uid=()=>Math.random().toString(36).slice(2,10);
+const blank=()=>({id:uid(),title:'',artist:'',rows:[],off:0});
 let L={songs:[],cur:0};
 try{const d=JSON.parse(localStorage.getItem(K));if(d&&Array.isArray(d.songs))L=d}catch(e){}
 if(!L.songs.length)L={songs:[blank()],cur:0};
 if(!L.songs[L.cur])L.cur=0;
+L.songs.forEach(x=>{if(!x.id)x.id=uid()});
 let S=L.songs[L.cur];
 let ver=0;const save=()=>{ver++;try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -791,12 +801,12 @@ $('fT').oninput=e=>{S.title=e.target.value;save();hdr();renderSongs()};$('fA').o
 /* elenco canzoni */
 function renderSongs(){$('song').innerHTML=L.songs.map((s,i)=>`<option value="${i}"${i===L.cur?' selected':''}>${esc((s.title||'Senza titolo')+(s.artist?' · '+s.artist:''))}</option>`).join('')}
 function switchSong(i){stop();hasA=false;aud.removeAttribute('src');$('audN').textContent='＋ Carica audio o MP4 (facoltativo)';L.cur=i;S=L.songs[i];C.base=0;C.run=false;
- $('fT').value=S.title;$('fA').value=S.artist;$('msg').textContent='';save();hdr();offUI();renderRows();renderSongs();clipUI();force=true}
+ $('fT').value=S.title;$('fA').value=S.artist;$('msg').textContent='';save();hdr();offUI();renderRows();renderSongs();clipUI();force=true;loadAudio()}
 $('song').onchange=e=>switchSong(+e.target.value);
 $('newS').onclick=()=>{L.songs.push(blank());switchSong(L.songs.length-1);$('fT').focus()};
 let delArm=0;
 $('delS').onclick=()=>{const b=$('delS');if(Date.now()-delArm>4000){delArm=Date.now();b.textContent='Tocca di nuovo per eliminarla';setTimeout(()=>{b.textContent='Elimina questa canzone'},4000);return}
- delArm=0;b.textContent='Elimina questa canzone';L.songs.splice(L.cur,1);if(!L.songs.length)L.songs.push(blank());switchSong(Math.min(L.cur,L.songs.length-1))};
+ delArm=0;b.textContent='Elimina questa canzone';IDB.del(S.id).catch(()=>{});L.songs.splice(L.cur,1);if(!L.songs.length)L.songs.push(blank());switchSong(Math.min(L.cur,L.songs.length-1))};
 
 /* ricerca automatica */
 let found=[];
@@ -807,11 +817,8 @@ async function search(){const q=$('q').value.replace(/\b(di|de|by|feat\.?|ft\.?)
  catch(e){box.innerHTML='<p class="hint">Ricerca non riuscita. Controlla la connessione. (Dentro l\'anteprima di Claude la ricerca è bloccata: usa il sito bikef993-droid.github.io/lyriballs)</p>'}}
 $('qGo').onclick=search;$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
 $('found').addEventListener('click',e=>{const b=e.target.closest('.res');if(!b)return;const x=found[+b.dataset.k];
- const synced=!!x.syncedLyrics;
- const song={title:x.trackName||'',artist:x.artistName||'',off:0,dur:x.duration||0,rows:synced?parseLRC(x.syncedLyrics):(x.plainLyrics||'').split(/\r?\n/).map(t=>t.trim()).filter(Boolean).map(text=>({t:null,text,scene:'auto'}))};
- const cf=choreoFor(song);if(cf&&cf.off!=null)song.off=cf.off;
- const empty=!S.rows.length&&!S.title;if(empty)L.songs[L.cur]=song;else L.songs.push(song);
- switchSong(empty?L.cur:L.songs.length-1);$('found').innerHTML='';$('q').value='';
+ const synced=makeSong(x);if(pendingAudio){setAudio(pendingAudio,pendingAudio.name,true);pendingAudio=null;$('addMsg').textContent=''}
+ $('found').innerHTML='';$('q').value='';
  if(synced)show('pl');else $('msg').textContent='Questa versione non ha i tempi: usa «Tap a tempo».'});
 
 /* orologio: audio caricato oppure cronometro interno */
@@ -824,7 +831,30 @@ function start(from){if(hasA){graph();aud.playbackRate=RATE;if(from!=null)aud.cu
 function stop(){if(hasA)aud.pause();else{C.base=now();C.run=false}}
 function seek(t){t=Math.max(0,t);if(hasA)aud.currentTime=t;else{C.base=t;C.t0=performance.now()}force=true}
 function setRate(r){if(!hasA&&C.run){C.base=now();C.t0=performance.now()}RATE=r;L.rate=r;aud.playbackRate=r;save()}
-$('aud').onchange=e=>{const f=e.target.files[0];if(!f)return;stop();aud.src=URL.createObjectURL(f);aud.playbackRate=RATE;hasA=true;$('audN').textContent='♪ '+f.name;force=true};
+const IDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);try{const q=indexedDB.open('lyriballs-audio',1);q.onupgradeneeded=()=>q.result.createObjectStore('a');q.onsuccess=()=>{this.db=q.result;res(this.db)};q.onerror=()=>rej(q.error)}catch(e){rej(e)}})},
+ async op(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction('a',mode),st=tx.objectStore('a'),q=fn(st);tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)})},
+ put(k,v){return this.op('readwrite',st=>st.put(v,k))},get(k){return this.op('readonly',st=>st.get(k))},del(k){return this.op('readwrite',st=>st.delete(k))}};
+function setAudio(blob,name,keep){stop();try{if(aud.src)URL.revokeObjectURL(aud.src)}catch(e){}aud.src=URL.createObjectURL(blob);aud.playbackRate=RATE;hasA=true;$('audN').textContent='♪ '+name;force=true;
+ if(keep){const song=S;song.audioName=name;save();IDB.put(song.id,blob).then(()=>{if(S===song)$('audN').textContent='♪ '+name+' · salvata sul telefono'}).catch(()=>{if(S===song)$('audN').textContent='♪ '+name+' · non salvata (spazio pieno?)'})}}
+function loadAudio(){const song=S;if(!song.audioName)return;IDB.get(song.id).then(b=>{if(b&&S===song){setAudio(b,song.audioName,false);$('audN').textContent='♪ '+song.audioName+' · salvata sul telefono'}}).catch(()=>{})}
+$('aud').onchange=e=>{const f=e.target.files[0];if(!f)return;setAudio(f,f.name,true)};
+/* aggiunta rapida: file -> ricerca automatica -> regia -> audio salvato */
+let pendingAudio=null;
+const cleanName=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').replace(/\(.*?\)|\[.*?\]/g,' ').replace(/\b(lyrics?|letra|video|oficial|official|audio|visualizer|lyric|hd|ft|feat|prod|remastered)\b\.?/gi,' ').replace(/\s[-–|]\s?/g,' ').replace(/\s+/g,' ').trim();
+const fileDur=f=>new Promise(res=>{const a=new Audio();let done=false;const fin=v=>{if(!done){done=true;res(v);try{URL.revokeObjectURL(a.src)}catch(e){}}};a.preload='metadata';a.onloadedmetadata=()=>fin(isFinite(a.duration)?a.duration:0);a.onerror=()=>fin(0);setTimeout(()=>fin(0),8000);a.src=URL.createObjectURL(f)});
+function makeSong(x){const synced=!!x.syncedLyrics,song={id:uid(),title:x.trackName||'',artist:x.artistName||'',off:0,dur:x.duration||0,rows:synced?parseLRC(x.syncedLyrics):(x.plainLyrics||'').split(/\r?\n/).map(t=>t.trim()).filter(Boolean).map(text=>({t:null,text,scene:'auto'}))};
+ const cf=choreoFor(song);if(cf&&cf.off!=null)song.off=cf.off;
+ const same=L.songs.findIndex(o=>norm(o.title)===norm(song.title)&&norm(o.artist)===norm(song.artist));
+ if(same>=0){const o=L.songs[same];song.id=o.id;song.audioName=o.audioName;L.songs[same]=song;switchSong(same)}
+ else{const empty=!S.rows.length&&!S.title;if(empty){song.id=S.id;L.songs[L.cur]=song;switchSong(L.cur)}else{L.songs.push(song);switchSong(L.songs.length-1)}}
+ return synced}
+$('addF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('addMsg'),q=cleanName(f.name);
+ m.textContent='Leggo il file…';const d=await fileDur(f);m.textContent='Cerco «'+q+'»…';
+ try{const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q));if(!r.ok)throw 0;const res=(await r.json()).filter(x=>!x.instrumental&&x.syncedLyrics);
+  if(!res.length)throw 1;res.sort((a,b)=>Math.abs((a.duration||0)-d)-Math.abs((b.duration||0)-d));const x=res[0];
+  makeSong(x);setAudio(f,f.name,true);const cf=choreoFor(S);
+  m.textContent='Trovata: '+(x.trackName||'')+' – '+(x.artistName||'')+(cf?' · regia su misura attiva':'')+(d&&Math.abs((x.duration||0)-d)>6?' (versione diversa: se serve usa Sincro)':'');show('pl')}
+ catch(err){pendingAudio=f;$('q').value=q;m.textContent='Non l\'ho trovata da sola: scegli il risultato giusto qui sotto, la musica si collega da sola.';search()}};
 function countdown(cb){const seq=['3','2','1','VIA!'];let i=0;$('cd').hidden=false;
  const step=()=>{if(i>=seq.length){$('cd').hidden=true;cb();return}const n=$('cdN');n.textContent=seq[i++];n.style.animation='none';void n.offsetWidth;n.style.animation='';setTimeout(step,i===seq.length?450:750)};step()}
 /* ritmo: energia dei bassi */
@@ -961,7 +991,7 @@ $('chars').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=L.ch
 $('recStop').onclick=()=>{if(recFinish&&$('recStop').textContent!=='Chiudi'){recFinish();recFinish=null}else{$('rec').hidden=true;seek(clip().a)}};
 function show(v){$('vEd').hidden=v!=='ed';$('vPl').hidden=v!=='pl';$('tEd').classList.toggle('on',v==='ed');$('tPl').classList.toggle('on',v==='pl');force=true;scrollTo(0,0)}
 $('tEd').onclick=()=>show('ed');$('tPl').onclick=()=>show('pl');$('goPl').onclick=()=>show('pl');
-hdr();offUI();renderRows();renderSongs();clipUI();show(timed().length?'pl':'ed');loop();
+hdr();offUI();renderRows();renderSongs();clipUI();show(timed().length?'pl':'ed');loop();loadAudio();
 }
 </script>
 </body>
