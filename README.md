@@ -23,3 +23,5 @@ Il testo resta salvato solo nel tuo browser: il sito non contiene testi di canzo
 - Nuove azioni: lui va verso di lei, i genitori, seduzione, ballo lento, lei che posa, chiamata ignorata, notti insonni, il rivale, la scuola, giramento di testa, mezzanotte, single, cagnolini.
 - **Persone realistiche** (gomiti, ginocchia, viso, capelli, vestiti) e **telecamera** con primi piani e zoom.
 - **Regia riga per riga** per 19 canzoni (Mala a blocchi): per ogni frase un'inquadratura, es. il primo piano del tatuaggio in «Dile Que Tú Me Quieres».
+- Nuove canzoni: **Lola** (Jedis), **X.O.X.O.** (Pedro Calderón), **Impacto** (Daddy Yankee), **Sexy Movimiento** (Wisin & Yandel), **EoO** (Bad Bunny), **Virtual Diva** (Don Omar), **Te Boté Remix**.
+- 20 canzoni **sincronizzate con l'audio**: BPM e fase dei beat, sfasamento corretto in automatico, tagli di scena sulle battute.
